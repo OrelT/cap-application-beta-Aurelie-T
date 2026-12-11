@@ -226,7 +226,7 @@ const QCM_LEVELS = [
         ],
         ans: 0,
         cardId: 2,
-        exp: "En pratique, les encres CMJ mélangées donnent un brun/gris boueux : le Noir (CMJN) garantit des textes nets et de vraies ombres."
+        exp: "En synthèse soustractive, mélanger les trois couleurs CMJ donne une couleur très sombre, proche du noir, mais pas un noir pur : en imprimerie, on ajoute le Noir (CMJN) pour des textes nets."
       },
       {
         q: "Tu crées une bannière animée destinée uniquement à une chaîne YouTube. Quelle synthèse choisis-tu ?",
@@ -251,13 +251,13 @@ const QCM_LEVELS = [
         q: "En peinture acrylique, un élève ajoute du noir à du magenta. A-t-il créé une couleur tertiaire ?",
         options: [
           "Oui, toute couleur mélangée devient tertiaire",
-          "Non : ajouter du noir modifie seulement la valeur (clarté), pas une tertiaire",
+          "Non : ajouter du noir rend seulement la couleur plus sombre, ce n’est pas une tertiaire",
           "Oui, cela donne du rouge-violet",
           "Non, cela donne une couleur primaire"
         ],
         ans: 1,
         cardId: 6,
-        exp: "Une tertiaire s’obtient uniquement en mélangeant une primaire avec une secondaire VOISINE. Ajouter du noir ou du blanc change seulement la clarté (valeur), mélanger les 3 primaires donne un brun/gris très sombre, et deux opposées se neutralisent en un brun/gris rompu."
+        exp: "Une couleur tertiaire s’obtient uniquement en mélangeant une couleur primaire avec une couleur secondaire VOISINE sur le cercle. Ajouter du noir ou du blanc rend seulement la couleur plus sombre ou plus claire."
       },
       {
         q: "Pourquoi le jaune-vert est-il classé dans les couleurs FROIDES malgré la présence du jaune ?",
@@ -376,17 +376,17 @@ const QCM_LEVELS = [
         exp: "Bleu-vert (T) = Cyan (P) + Vert (S). Et le Vert (S) se fabrique d’abord avec Cyan + Jaune !"
       },
       {
-        context: "Contrôle qualité : Un fichier destiné à l’imprimeur a été conçu sur écran avec un vert fluo très lumineux en RVB.",
-        q: "Que risque-t-il de se passer à l’impression si on oublie de convertir en CMJN ?",
+        context: "Contrôle avant impression : Un camarade a préparé son affiche en RVB sur ordinateur, mais elle doit maintenant partir chez l’imprimeur.",
+        q: "Pourquoi faut-il préparer le fichier en synthèse soustractive (CMJN) avant l’impression ?",
         options: [
-          "Les couleurs vont paraître plus ternes ou décalées car les encres ne peuvent pas produire de lumière comme un écran",
-          "Le papier va émettre de la lumière blanche",
-          "Le vert va se transformer en rouge-orangé",
-          "Rien du tout, RVB et CMJN ont exactement les mêmes couleurs"
+          "Parce que l’imprimerie crée les couleurs avec des encres (cyan, magenta, jaune et noir) sur papier, et non avec de la lumière comme un écran",
+          "Parce que le papier émet de la lumière rouge, verte et bleue",
+          "Parce que les couleurs froides n’existent pas en RVB",
+          "Ce n’est pas utile : RVB et CMJN fonctionnent exactement de la même manière"
         ],
         ans: 0,
         cardId: 2,
-        exp: "La lumière (RVB) est plus lumineuse que les encres sur papier (CMJN) : un travail destiné à l’impression doit toujours être préparé en synthèse soustractive (CMJN)."
+        exp: "Les écrans fonctionnent avec de la lumière (synthèse additive RVB), tandis que l’imprimerie utilise des encres sur papier (synthèse soustractive CMJN)."
       },
       {
         context: "Brief client D : Une association écologique publie une affiche A3 imprimée dans la rue pour protéger les forêts et les rivières.",
@@ -602,18 +602,18 @@ const STUDIO_COMMANDES = {
         cardId: 1
       },
       {
-        q: "Étape 3/3 — Quel mélange de teintes traduira la fraîcheur (glace/menthe) tout en restant gourmand ?",
+        q: "Étape 3/3 — Quelle famille de couleurs traduira la fraîcheur des glaces et pourquoi ?",
         options: [
-          "Des couleurs froides dominantes (cyan, bleu-vert, jaune-vert) pour la fraîcheur, avec une petite touche chaude (magenta ou jaune) pour le côté fruité",
-          "Uniquement du rouge-orangé et du brun",
-          "Des couleurs chaudes uniquement pour évoquer le feu"
+          "Les couleurs froides (cyan, bleu-vert, jaune-vert) car elles rappellent l’eau, la glace et la fraîcheur",
+          "Les couleurs chaudes (jaune, orange, rouge-orangé) car elles rappellent le feu et le soleil",
+          "Uniquement le noir et le gris"
         ],
         ans: 0,
-        exp: "Excellente sensibilité graphique : dominante froide pour la fraîcheur + accent chaud maîtrisé pour la gourmandise !",
+        exp: "Exact ! Les couleurs froides (du violet au jaune-vert) rappellent l’eau, la glace et la fraîcheur.",
         cardId: 8
       }
     ],
-    modelAnswer: "« J’utilise une dominante de couleurs froides (cyan, bleu-vert, jaune-vert) pour traduire la fraîcheur des glaces, dynamisée par une touche fruitée. Je décline les fichiers en deux synthèses selon le support : synthèse soustractive (CMJN) pour l’impression du menu sur carton, et synthèse additive (RVB) pour les visuels diffusés sur écrans (réseaux sociaux). »"
+    modelAnswer: "« Je choisis des couleurs froides (cyan, bleu-vert et jaune-vert) car elles rappellent l’eau, la glace et transmettent une sensation de fraîcheur. Je prépare les fichiers dans la bonne synthèse selon chaque support : la synthèse soustractive (CMJN) pour le menu imprimé sur carton avec des encres, et la synthèse additive (RVB) pour les visuels affichés sur les écrans des réseaux sociaux. »"
   }
 };
 
@@ -622,7 +622,7 @@ const DUO_QUESTIONS = [
   { q: "Le Jaune-vert est-il chaud ou froid ?", opts: ["Froid", "Chaud", "Neutre", "Primaire"], ans: 0, tip: "Le jaune est très sensible : une petite touche de cyan (eau, glace, fraîcheur) suffit pour le faire basculer côté FROID (dernière couleur froide — Fiche B / 3.5.9).", cardId: 8 },
   { q: "Quelle synthèse sert pour un écran de smartphone ?", opts: ["Synthèse soustractive (CMJN)", "Synthèse additive (RVB)", "Synthèse acrylique", "Synthèse tertiaire"], ans: 1, tip: "Écran = lumière = Synthèse additive (RVB) (Fiche A / 3.5.9).", cardId: 1 },
   { q: "Magenta + Orange donne quelle tertiaire ?", opts: ["Jaune-orangé", "Rouge-orangé", "Rouge-violet", "Violet"], ans: 1, tip: "Magenta (P) + Orange (S) = Rouge-orangé (T) (Annexe 3.5.6).", cardId: 6 },
-  { q: "Le Rouge-violet appartient à quelle famille ?", opts: ["Couleurs froides", "Couleurs chaudes", "Couleurs primaires", "Couleurs achromatiques"], ans: 1, tip: "Dans le rouge-violet (magenta + violet), la couleur chaude (magenta) est majoritaire (~2/3 contre ~1/3 de cyan) → Couleurs CHAUDES ! (3.5.9).", cardId: 7 },
+  { q: "Le Rouge-violet appartient à quelle famille ?", opts: ["Couleurs froides", "Couleurs chaudes", "Couleurs primaires", "Couleurs secondaires"], ans: 1, tip: "Dans le rouge-violet (magenta + violet), la couleur chaude (magenta) est majoritaire (~2/3 contre ~1/3 de cyan) → Couleurs CHAUDES ! (3.5.9).", cardId: 7 },
   { q: "Que donne le mélange des 3 lumières RVB au maximum ?", opts: ["Du noir", "Du brun", "Du blanc", "Du gris"], ans: 2, tip: "3 lumières RVB au maximum = Blanc ! (Fiche A / 3.5.9).", cardId: 1 },
   { q: "Quelles 2 couleurs mélanger pour obtenir du Bleu-violet ?", opts: ["Cyan + Violet", "Magenta + Violet", "Cyan + Vert", "Jaune + Violet"], ans: 0, tip: "Bleu-violet (T) = Cyan (P) + Violet (S) (Fiche C / 3.5.6).", cardId: 6 },
   { q: "Pour imprimer une affiche papier, quelle synthèse complète utilise-t-on ?", opts: ["Synthèse additive (RVB)", "Synthèse soustractive (CMJN)", "Synthèse lumineuse", "Synthèse primaire"], ans: 1, tip: "Impression papier = encres = Synthèse soustractive (CMJN) (3.5.9).", cardId: 2 }
@@ -734,7 +734,7 @@ const ORAL_RULES = {
     ],
     redFlags: [
       { regex: /\b(deux|2)\s+(couleurs\s+)?primaires\b/, unless: /\b(pas|non|secondaire)\b/, msg: "Attention : mélanger 2 primaires donne une couleur SECONDAIRE ! Une tertiaire = 1 primaire + 1 secondaire voisine." },
-      { regex: /\b(noir|blanc)\b/, unless: /\b(pas|non|clarte|valeur)\b/, msg: "Attention : ajouter du blanc ou du noir modifie la clarté (valeur), cela ne crée pas une couleur tertiaire !" },
+      { regex: /\b(noir|blanc)\b/, unless: /\b(pas|non|clair|sombre|clarte)\b/, msg: "Attention : ajouter du blanc ou du noir rend seulement la couleur plus claire ou plus sombre, cela ne crée pas une couleur tertiaire !" },
       { regex: /\b(trois|3)\s+(couleurs\s+)?primaires\b/, unless: /\b(pas|non)\b/, msg: "Attention : les 3 primaires ensemble donnent un brun/gris sombre, pas une couleur tertiaire !" }
     ]
   },

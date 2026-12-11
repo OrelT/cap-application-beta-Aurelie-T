@@ -11,7 +11,7 @@
     unlocked: false,
     largeText: false,
     textScale: 100,
-    highContrast: false,
+    darkMode: false,
     flashcards: {}, // { 1: "ok" | "review", ... }
     qcmBest: {},    // { "qcm-1": { score, total, pct }, ... }
     qcmMissed: [],  // [cardId, ...]
@@ -201,19 +201,20 @@
     state.textScale = scale;
     const root = document.documentElement;
     root.dataset.textScale = String(scale);
-    root.classList.toggle("high-contrast", !!state.highContrast);
+    root.classList.toggle("dark-mode", !!state.darkMode);
 
     const lbl = document.getElementById("btn-font-reset");
     const btnDec = document.getElementById("btn-font-dec");
     const btnInc = document.getElementById("btn-font-inc");
-    const btnContrast = document.getElementById("btn-contrast-toggle");
+    const btnTheme = document.getElementById("btn-theme-toggle");
 
     if (lbl) lbl.textContent = `${scale}%`;
     if (btnDec) btnDec.disabled = scale <= TEXT_SCALES[0];
     if (btnInc) btnInc.disabled = scale >= TEXT_SCALES[TEXT_SCALES.length - 1];
-    if (btnContrast) {
-      btnContrast.classList.toggle("active", !!state.highContrast);
-      btnContrast.setAttribute("aria-pressed", state.highContrast ? "true" : "false");
+    if (btnTheme) {
+      btnTheme.classList.toggle("active", !!state.darkMode);
+      btnTheme.setAttribute("aria-pressed", state.darkMode ? "true" : "false");
+      btnTheme.textContent = state.darkMode ? "☀️ Mode jour" : "🌙 Mode nuit";
     }
   }
 
@@ -244,8 +245,8 @@
     applyAccessibilityPrefs();
   });
 
-  document.getElementById("btn-contrast-toggle").addEventListener("click", () => {
-    state.highContrast = !state.highContrast;
+  document.getElementById("btn-theme-toggle").addEventListener("click", () => {
+    state.darkMode = !state.darkMode;
     saveState();
     applyAccessibilityPrefs();
   });
@@ -376,12 +377,6 @@
     document.getElementById("fc-mode-novisual").classList.add("active");
     document.getElementById("fc-mode-visual").classList.remove("active");
     renderFlashcard();
-  });
-
-  document.getElementById("fc-kbd-btn").addEventListener("click", () => {
-    const inp = document.getElementById("fc-oral-input");
-    inp.focus();
-    inp.scrollIntoView({ behavior: "smooth", block: "center" });
   });
 
   function renderFlashcard() {
@@ -574,104 +569,6 @@
   document.getElementById("fc-oral-check").addEventListener("click", evaluateOralExplanation);
   document.getElementById("fc-oral-input").addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); evaluateOralExplanation(); }
-  });
-
-  // Web Speech API (micro) — fr-FR + demande explicite d'autorisation micro sur mobile
-  const micBtn = document.getElementById("fc-mic-btn");
-  micBtn.addEventListener("click", async () => {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const res = document.getElementById("fc-oral-result");
-    if (!SR) {
-      res.hidden = false;
-      res.className = "feedback-box";
-      res.innerHTML = `<div class="feedback-title">🎙️ Astuce dictée vocale sur GSM :</div>
-        <p style="margin:0;">Ce navigateur ne supporte pas le micro web direct. <strong>Astuce qui marche sur tous les iPhone et Android :</strong> touche le champ texte ci-dessous puis appuie sur le petit <strong>micro 🎙️ de ton clavier téléphone</strong> pour dicter ta réponse à voix haute !</p>`;
-      document.getElementById("fc-oral-input").focus();
-      return;
-    }
-
-    if (activeRec) {
-      try { activeRec.stop(); } catch (e) {}
-      activeRec = null;
-      micBtn.classList.remove("btn-mic-recording");
-      micBtn.textContent = "🎤 Activer le micro";
-      return;
-    }
-
-    // Demander explicitement l'accès micro au navigateur (déclenche la pop-up iOS/Android)
-    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        stream.getTracks().forEach((t) => t.stop());
-      } catch (permErr) {
-        res.hidden = false;
-        res.className = "feedback-box";
-        res.innerHTML = `<div class="feedback-title">🎙️ Autorisation micro refusée sur ce navigateur</div>
-          <p style="margin:0;">Autorise le micro dans les réglages du site, ou touche le champ texte ci-dessous puis utilise le <strong>micro 🎙️ intégré au clavier de ton GSM</strong> (il fonctionne toujours !).</p>`;
-        document.getElementById("fc-oral-input").focus();
-        return;
-      }
-    }
-
-    const rec = new SR();
-    rec.lang = "fr-FR";
-    rec.continuous = true;
-    rec.interimResults = true;
-    rec.maxAlternatives = 1;
-    activeRec = rec;
-
-    const inp = document.getElementById("fc-oral-input");
-    let finalTranscript = (inp.value || "").trim();
-    if (finalTranscript) finalTranscript += " ";
-    let silenceTimer = null;
-
-    const resetSilenceTimer = () => {
-      if (silenceTimer) clearTimeout(silenceTimer);
-      silenceTimer = setTimeout(() => {
-        try { rec.stop(); } catch (e) {}
-      }, 7000); // s'arrête automatiquement après 7 secondes de silence
-    };
-
-    micBtn.classList.add("btn-mic-recording");
-    micBtn.textContent = "⏹️ Arrêter le micro (j’écoute…)";
-    res.hidden = false;
-    res.className = "feedback-box";
-    res.innerHTML = `<div class="feedback-title">🎙️ Micro actif — parle tranquillement !</div>
-      <p style="margin:0;">Prends ton temps : le micro reste ouvert et s’arrêtera automatiquement après 7 secondes de silence (ou clique sur « ⏹️ Arrêter »).</p>`;
-    resetSilenceTimer();
-
-    rec.onresult = (ev) => {
-      let interim = "";
-      for (let i = ev.resultIndex; i < ev.results.length; i++) {
-        const piece = ev.results[i][0].transcript;
-        if (ev.results[i].isFinal) finalTranscript += piece + " ";
-        else interim += piece;
-      }
-      inp.value = (finalTranscript + interim).trim();
-      resetSilenceTimer();
-    };
-    rec.onerror = (ev) => {
-      if (silenceTimer) clearTimeout(silenceTimer);
-      if (ev && ev.error === "no-speech") return;
-      res.hidden = false;
-      res.className = "feedback-box";
-      const code = (ev && ev.error) ? ` (${ev.error})` : "";
-      res.innerHTML = `<div class="feedback-title">🎙️ Dictée web indisponible${code}</div>
-        <p style="margin:0;">Ouvre le lien directement dans Safari/Chrome, ou touche le champ texte ci-dessous et utilise le <strong>micro 🎙️ de ton clavier GSM</strong> !</p>`;
-    };
-    rec.onend = () => {
-      if (silenceTimer) clearTimeout(silenceTimer);
-      activeRec = null;
-      micBtn.classList.remove("btn-mic-recording");
-      micBtn.textContent = "🎤 Activer le micro";
-      if ((inp.value || "").trim()) {
-        res.hidden = false;
-        res.className = "feedback-box";
-        res.innerHTML = `<div class="feedback-title">🎙️ Enregistrement terminé !</div>
-          <p style="margin:0;">Relis (ou complète) ton explication ci-dessus, puis clique sur <strong>« ✓ Vérifier ma réponse »</strong> pour recevoir ton retour !</p>`;
-      }
-    };
-    try { rec.start(); } catch (e) {}
   });
 
   const fcScene = document.getElementById("fc-scene");
@@ -1667,7 +1564,7 @@
     // ---- 7. MODE DUO (BONUS FUN À 2 SUR LE MÊME ÉCRAN + CHRONO INCLUSIF 65 s) ----
     if (laboSession.tab === "duo") {
       clearDuoTimers();
-      const DUO_SECONDS = 65;
+      const DUO_SECONDS = 12;
       let timeLeft = DUO_SECONDS;
       const turn = laboSession.idx % 2; // 0 = Joueur 1, 1 = Joueur 2
       const playerName = turn === 0 ? "Joueur 1" : "Joueur 2";
@@ -1686,7 +1583,7 @@
         </div>
         <div class="duo-timer-wrap" aria-live="off">
           <div class="duo-timer-head">
-            <span>⏱️ Temps de réflexion (inclusif — ${DUO_SECONDS} s)</span>
+            <span>⏱️ Défi rapide — ${DUO_SECONDS} s par manche</span>
             <span id="duo-timer-text">${DUO_SECONDS} s</span>
           </div>
           <div class="duo-timer-track">
@@ -1740,8 +1637,8 @@
         if (timerTxt) timerTxt.textContent = `${Math.ceil(timeLeft)} s`;
         if (timerBar) {
           timerBar.style.width = `${pct}%`;
-          timerBar.classList.toggle("warn", timeLeft <= 20 && timeLeft > 10);
-          timerBar.classList.toggle("danger", timeLeft <= 10);
+          timerBar.classList.toggle("warn", timeLeft <= 5 && timeLeft > 3);
+          timerBar.classList.toggle("danger", timeLeft <= 3);
         }
         if (timeLeft <= 0) handleTimeout();
       }, 200);

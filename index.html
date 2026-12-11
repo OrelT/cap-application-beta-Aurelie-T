@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
   <title>Application pédagogique bêta — La structuration de la couleur (3e TQ)</title>
-  <link rel="stylesheet" href="styles.css?v=20261211c">
+  <link rel="stylesheet" href="styles.css?v=20261211d">
 </head>
 <body>
   <!-- 1. ÉCRAN VERROUILLÉ (protège l'accès direct depuis GitHub) -->
@@ -60,8 +60,8 @@
             <button id="btn-font-reset" class="stepper-val" type="button" title="Réinitialiser la taille du texte à 100 %">100%</button>
             <button id="btn-font-inc" class="stepper-btn" type="button" title="Agrandir la taille du texte" aria-label="Agrandir le texte">A+</button>
           </div>
-          <button id="btn-contrast-toggle" class="btn-chip" type="button" aria-pressed="false" title="Activer le mode contraste élevé (confort malvoyants et daltoniens)">
-            ◐ Contraste
+          <button id="btn-theme-toggle" class="btn-chip" type="button" aria-pressed="false" title="Basculer entre le mode jour et le mode nuit (confort visuel et contraste élevé)">
+            🌙 Mode nuit
           </button>
           <span class="rgpd-chip" title="Zéro compte, zéro serveur : tout reste en local sur cet appareil">
             RGPD local ✓
@@ -249,14 +249,10 @@
 
           <div class="oral-box" id="fc-oral-box">
             <div class="oral-head">
-              <strong>🎤 Explique cette notion avec tes propres mots (sans regarder le verso !)</strong>
-              <span class="oral-sub">Analyse locale sur ton appareil — pas besoin de réciter par cœur !</span>
+              <strong>✍️ Explique cette notion avec tes propres mots (sans regarder le verso !)</strong>
+              <span class="oral-sub">Écris au clavier (ou dicte avec le micro 🎙️ intégré au clavier de ton téléphone/Mac) — analyse locale sur ton appareil.</span>
             </div>
-            <div class="oral-two-btns">
-              <button id="fc-mic-btn" class="btn btn-outline-blue" type="button">🎤 Activer le micro</button>
-              <button id="fc-kbd-btn" class="btn btn-secondary" type="button">⌨️ Écrire au clavier</button>
-            </div>
-            <textarea id="fc-oral-input" class="oral-textarea" rows="2" placeholder="Parle au micro (ou utilise le micro 🎙️ de ton clavier GSM) ou écris ton explication ici…"></textarea>
+            <textarea id="fc-oral-input" class="oral-textarea" rows="2" placeholder="Écris ton explication avec tes propres mots ici…"></textarea>
             <button id="fc-oral-check" class="btn btn-primary btn-full" type="button">✓ Vérifier ma réponse</button>
             <div id="fc-oral-result" class="feedback-box" hidden style="margin-top:10px;"></div>
           </div>
@@ -409,7 +405,7 @@
     </main>
   </div>
 
-  <script src="data.js?v=20261211c"></script>
-  <script src="app.js?v=20261211c"></script>
+  <script src="data.js?v=20261211d"></script>
+  <script src="app.js?v=20261211d"></script>
 </body>
 </html>
