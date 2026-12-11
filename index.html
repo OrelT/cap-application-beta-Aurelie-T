@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Application pédagogique bêta — La structuration de la couleur (3e TQ)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- 1. ÉCRAN VERROUILLÉ (protège l'accès direct depuis GitHub) -->
+  <section id="lock-screen" class="lock-screen" aria-label="Accès réservé">
+    <div class="lock-card">
+      <div class="lock-badge">
+        <span class="lock-icon" aria-hidden="true">🔒</span>
+        <span>ACCÈS RÉSERVÉ</span>
+      </div>
+      <h1>Outil pédagogique — Version bêta</h1>
+      <p class="lock-desc">
+        Espace de révision interactive réservé aux élèves de 3e TQ (Création graphique) et aux enseignants disposant du <strong>QR code de classe</strong>.
+      </p>
+
+      <form id="unlock-form" class="unlock-form" autocomplete="off">
+        <label for="access-code-input" class="sr-only">Code d’accès classe</label>
+        <input
+          id="access-code-input"
+          type="text"
+          inputmode="text"
+          placeholder="Saisis le code classe (ou scanne le QR code)…"
+          required
+        >
+        <button type="submit" class="btn btn-primary btn-full">Déverrouiller l’accès</button>
+      </form>
+      <p id="lock-error" class="lock-error" role="alert" hidden>
+        Code non reconnu. Scanne le QR code présent dans ton dossier (section 3.5.8) ou vérifie le code communiqué en classe.
+      </p>
+
+      <div class="rgpd-pill">
+        <strong>100 % conforme RGPD (Belgique / Wallonie) :</strong>
+        aucun compte, aucun serveur, aucune donnée personnelle envoyée sur Internet. Ta progression reste uniquement sur ton appareil.
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. APPLICATION PRINCIPALE (visible uniquement après déverrouillage) -->
+  <div id="app-shell" class="app-shell" hidden>
+    <header class="topbar no-print">
+      <div class="topbar-inner">
+        <button id="btn-home-logo" class="brand-btn" type="button" title="Retour à l'accueil">
+          <span class="brand-wheel" aria-hidden="true"></span>
+          <span class="brand-text">
+            <strong>La Structuration de la Couleur</strong>
+            <small>Version bêta • 3e TQ Création graphique</small>
+          </span>
+        </button>
+
+        <div class="topbar-actions">
+          <button id="btn-font-toggle" class="btn-chip" type="button" title="Agrandir ou réduire la taille du texte (confort DYS / TDA)">
+            A+ Texte
+          </button>
+          <span class="rgpd-chip" title="Zéro compte, zéro serveur : tout reste en local sur cet appareil">
+            RGPD local ✓
+          </span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Navigation principale">
+        <button class="nav-tab active" data-view="home" type="button"><span class="nav-ico" aria-hidden="true">🏠</span><span class="nav-lbl">Accueil</span></button>
+        <button class="nav-tab" data-view="flashcards" type="button"><span class="nav-ico" aria-hidden="true">🃏</span><span class="nav-lbl">Flashcards</span></button>
+        <button class="nav-tab" data-view="qcm" type="button"><span class="nav-ico" aria-hidden="true">✅</span><span class="nav-lbl">QCM</span></button>
+        <button class="nav-tab" data-view="labo" type="button"><span class="nav-ico" aria-hidden="true">🎨</span><span class="nav-lbl">Labo</span></button>
+        <button class="nav-tab" data-view="bilan" type="button"><span class="nav-ico" aria-hidden="true">📄</span><span class="nav-lbl">Bilan</span></button>
+      </nav>
+    </header>
+
+    <main class="main-container">
+      <!-- VUE ACCUEIL & PROGRESSION LOCALE -->
+      <section id="view-home" class="view active">
+        <div class="hero-progress-card">
+          <div class="hero-top">
+            <div>
+              <span class="eyebrow">TON ESPACE DE RÉVISION (SUR CET APPAREIL)</span>
+              <h2>Prêt(e) à maîtriser la couleur ?</h2>
+              <p class="hero-sub">
+                Sans chronomètre stressant : avance à ton rythme du <strong>Niveau 1</strong> au <strong>Niveau 3</strong> et observe tes progrès !
+              </p>
+            </div>
+            <div class="mastery-ring-wrap">
+              <div class="mastery-big" id="home-global-pct">0 %</div>
+              <div class="mastery-label">Maîtrise globale</div>
+            </div>
+          </div>
+
+          <div class="progress-bar-track" aria-label="Progression globale">
+            <div class="progress-bar-fill" id="home-global-bar" style="width: 0%;"></div>
+          </div>
+
+          <div class="hero-stats-row">
+            <div class="mini-stat">
+              <span class="mini-stat-label">Flashcards 3D</span>
+              <strong id="stat-fc">0 / 8 maîtrisées</strong>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-stat-label">QCM (3 niveaux)</span>
+              <strong id="stat-qcm">0 / 24 réussies</strong>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-stat-label">Labo Chromatique</span>
+              <strong id="stat-labo">0 / 9 défis validés</strong>
+            </div>
+          </div>
+        </div>
+
+        <div id="home-remediation-banner" class="remediation-banner" hidden>
+          <div>
+            <strong>🎯 Points prioritaires à revoir :</strong>
+            <span id="home-remediation-text"></span>
+          </div>
+          <button id="btn-home-goto-bilan" class="btn btn-outline-warm" type="button">Voir mon plan de révision</button>
+        </div>
+
+        <div class="module-grid">
+          <article class="module-card accent-blue" data-goto="flashcards" tabindex="0" role="button">
+            <div class="module-strip"></div>
+            <div class="module-body">
+              <span class="module-tag">Module 1 • Vocabulaire</span>
+              <h3>🃏 Flashcards 3D</h3>
+              <p>Retourne en 3D les <strong>8 cartes illustrées</strong> du cours (visuels HD au recto, définitions claires au verso) et classe-les en « Je maîtrise » ou « À revoir ».</p>
+              <span class="module-cta">Ouvrir les 8 cartes →</span>
+            </div>
+          </article>
+
+          <article class="module-card accent-magenta" data-goto="qcm" tabindex="0" role="button">
+            <div class="module-strip"></div>
+            <div class="module-body">
+              <span class="module-tag">Module 2 • 3 Niveaux progressifs</span>
+              <h3>✅ QCM Notions &amp; Commandes</h3>
+              <p><strong>24 questions</strong> du Niveau 1 (bases) au Niveau 3 (commandes clients d’infographie), avec explications immédiates et renvoi direct vers la carte à revoir.</p>
+              <span class="module-cta">Choisir mon niveau →</span>
+            </div>
+          </article>
+
+          <article class="module-card accent-green" data-goto="labo" tabindex="0" role="button">
+            <div class="module-strip"></div>
+            <div class="module-body">
+              <span class="module-tag">Module 3 • 6 Défis × 3 Niveaux + Duo</span>
+              <h3>🎨 Le Labo Chromatique</h3>
+              <p><strong>Cercle à rotations aléatoires</strong>, <strong>mélanges directs/inversés</strong>, <strong>Duel RVB/CMJN</strong>, <strong>Détective du Cercle Saboté</strong>, <strong>Studio Commandes Clients</strong> et un <strong>Mode Duo</strong> fun à 2 !</p>
+              <span class="module-cta">Entrer dans le Labo →</span>
+            </div>
+          </article>
+
+          <article class="module-card accent-orange" data-goto="bilan" tabindex="0" role="button">
+            <div class="module-strip"></div>
+            <div class="module-body">
+              <span class="module-tag">Module 4 • Suivi local RGPD</span>
+              <h3>📄 Mon bilan &amp; Export PDF</h3>
+              <p>Visualise ton <strong>évolution</strong> d’un essai à l’autre, repère tes points à consolider et <strong>exporte ta fiche bilan en PDF</strong> directement sur ton appareil.</p>
+              <span class="module-cta">Consulter mon bilan →</span>
+            </div>
+          </article>
+        </div>
+
+        <p class="equity-note">
+          💡 <strong>Remédiation complémentaire sur papier :</strong> tu retrouves également dans ton dossier élève des fiches d’exercices et de révision en version papier (<em>section 3.5.8 — Fiches A, B et C + cartes recto-verso</em>) ainsi que toute la théorie illustrée (<em>3.5.9</em>).
+        </p>
+      </section>
+
+      <!-- VUE MODULE 1 : FLASHCARDS 3D -->
+      <section id="view-flashcards" class="view">
+        <div class="section-head">
+          <div>
+            <h2>🃏 Flashcards 3D — Les 8 notions clés</h2>
+            <p class="section-sub">Clique ou touche la carte pour la retourner en 3D, puis indique si tu la maîtrises.</p>
+          </div>
+          <div class="filter-pills">
+            <button id="fc-filter-all" class="pill-btn active" type="button">Toutes (8)</button>
+            <button id="fc-filter-review" class="pill-btn" type="button">À revoir (<span id="fc-review-count">0</span>)</button>
+          </div>
+        </div>
+
+        <div class="fc-stage-wrap">
+          <div class="fc-counter-bar">
+            <span id="fc-index-label">Carte 1 / 8</span>
+            <span id="fc-status-badge" class="status-badge">À découvrir</span>
+          </div>
+
+          <div class="fc-scene" id="fc-scene" tabindex="0" role="button" aria-label="Retourner la flashcard">
+            <div class="fc-card" id="fc-card">
+              <!-- RECTO -->
+              <div class="fc-face fc-front" id="fc-front">
+                <div class="fc-accent-bar" id="fc-front-bar"></div>
+                <div class="fc-face-top">
+                  <span class="fc-num-circle" id="fc-num">1</span>
+                  <span class="fc-face-tag">RECTO — MOT &amp; VISUEL</span>
+                </div>
+                <div class="fc-img-box">
+                  <img id="fc-img" src="" alt="">
+                </div>
+                <div class="fc-divider"></div>
+                <h3 id="fc-title-front" class="fc-title"></h3>
+                <p class="fc-flip-hint">↻ Clique ou touche la carte pour voir la définition</p>
+              </div>
+
+              <!-- VERSO -->
+              <div class="fc-face fc-back" id="fc-back">
+                <div class="fc-accent-bar" id="fc-back-bar"></div>
+                <div class="fc-face-top">
+                  <span class="fc-num-circle" id="fc-num-back">1</span>
+                  <span class="fc-face-tag">VERSO — DÉFINITION &amp; REPÈRES</span>
+                </div>
+                <h3 id="fc-title-back" class="fc-title-sm"></h3>
+                <div class="fc-divider"></div>
+                <div id="fc-def-content" class="fc-def-content"></div>
+                <p class="fc-flip-hint">↻ Clique ou touche pour revenir au visuel</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="fc-actions-row">
+            <button id="fc-prev" class="btn btn-secondary" type="button">← Précédente</button>
+            <div class="fc-eval-btns">
+              <button id="fc-mark-review" class="btn btn-warm" type="button">À revoir</button>
+              <button id="fc-mark-ok" class="btn btn-success" type="button">Je maîtrise ✓</button>
+            </div>
+            <button id="fc-next" class="btn btn-secondary" type="button">Suivante →</button>
+          </div>
+
+          <div class="oral-box" id="fc-oral-box">
+            <div class="oral-head">
+              <strong>🎤 Explique cette notion avec tes propres mots (sans regarder le verso !)</strong>
+              <span class="oral-sub">Analyse locale sur ton appareil — pas besoin de réciter par cœur !</span>
+            </div>
+            <div class="oral-controls">
+              <button id="fc-mic-btn" class="btn btn-outline-blue btn-sm" type="button">🎤 Activer le micro</button>
+              <input id="fc-oral-input" type="text" class="oral-input" placeholder="Parle au micro ou écris ton explication ici…">
+              <button id="fc-oral-check" class="btn btn-primary btn-sm" type="button">Vérifier</button>
+            </div>
+            <div id="fc-oral-result" class="feedback-box" hidden style="margin-top:10px;"></div>
+          </div>
+
+          <div id="fc-dots" class="fc-dots" aria-label="Accès rapide aux cartes"></div>
+        </div>
+      </section>
+
+      <!-- VUE MODULE 2 : QCM 3 NIVEAUX -->
+      <section id="view-qcm" class="view">
+        <div class="section-head">
+          <div>
+            <h2>✅ QCM Notions &amp; Commandes — 3 niveaux progressifs</h2>
+            <p class="section-sub">Gravis les 3 niveaux pour te préparer en profondeur à l’évaluation sommative.</p>
+          </div>
+        </div>
+
+        <div id="qcm-level-picker" class="level-grid"></div>
+
+        <div id="qcm-runner" class="quiz-card" hidden>
+          <div class="quiz-top">
+            <span id="qcm-level-badge" class="badge-level">Niveau 1</span>
+            <span id="qcm-progress-text">Question 1 / 8</span>
+            <button id="qcm-quit" class="btn-link" type="button">Changer de niveau</button>
+          </div>
+          <div class="progress-bar-track small">
+            <div id="qcm-bar" class="progress-bar-fill" style="width: 0%;"></div>
+          </div>
+
+          <div id="qcm-context" class="quiz-context" hidden></div>
+          <h3 id="qcm-question" class="quiz-question"></h3>
+          <div id="qcm-options" class="quiz-options"></div>
+
+          <div id="qcm-feedback" class="feedback-box" hidden>
+            <div id="qcm-feedback-title" class="feedback-title"></div>
+            <p id="qcm-feedback-text"></p>
+            <div class="feedback-actions">
+              <button id="qcm-remediate-card" class="btn btn-outline-blue btn-sm" type="button" hidden></button>
+              <button id="qcm-next-btn" class="btn btn-primary" type="button">Question suivante →</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="qcm-summary" class="summary-card" hidden></div>
+      </section>
+
+      <!-- VUE MODULE 3 : LE LABO CHROMATIQUE -->
+      <section id="view-labo" class="view">
+        <div class="section-head">
+          <div>
+            <h2>🎨 Le Labo Chromatique — Cercle, Mélanges &amp; Températures</h2>
+            <p class="section-sub">3 ateliers interactifs × 3 niveaux progressifs aux <strong>12 couleurs exactes</strong> de ton cercle chromatique.</p>
+          </div>
+        </div>
+
+        <div class="sub-tabs" role="tablist">
+          <button class="sub-tab active" data-labo="cercle" type="button">🎡 Cercle</button>
+          <button class="sub-tab" data-labo="melanges" type="button">🧪 Mélanges</button>
+          <button class="sub-tab" data-labo="temperatures" type="button">🔥❄️ Chaud / Froid</button>
+          <button class="sub-tab" data-labo="duel" type="button">⚖️ Duel RVB / CMJN</button>
+          <button class="sub-tab" data-labo="detective" type="button">🕵️ Détective</button>
+          <button class="sub-tab" data-labo="commandes" type="button">💼 Commandes</button>
+          <button class="sub-tab" data-labo="duo" type="button">🤝 Mode Duo</button>
+        </div>
+
+        <div id="labo-level-picker" class="level-grid"></div>
+        <div id="labo-workspace" class="labo-workspace" hidden></div>
+        <div id="labo-summary" class="summary-card" hidden></div>
+      </section>
+
+      <!-- VUE MODULE 4 : MON BILAN & EXPORT PDF -->
+      <section id="view-bilan" class="view">
+        <div class="section-head no-print">
+          <div>
+            <h2>📄 Mon bilan de progression &amp; Export PDF</h2>
+            <p class="section-sub">Suis ton évolution sur cet appareil et garde une trace PDF des notions à revoir.</p>
+          </div>
+          <div class="bilan-head-actions">
+            <button id="btn-export-pdf" class="btn btn-primary" type="button">📄 Exporter / Imprimer en PDF</button>
+            <button id="btn-reset-data" class="btn btn-danger-outline" type="button">Effacer mes données locales</button>
+          </div>
+        </div>
+
+        <div id="bilan-printable" class="bilan-sheet">
+          <div class="print-only-header">
+            <h1>Bilan de révision — La structuration de la couleur (3e TQ)</h1>
+            <p id="print-date-line"></p>
+          </div>
+
+          <div class="bilan-kpi-grid">
+            <div class="kpi-card">
+              <span>Maîtrise globale</span>
+              <strong id="bilan-global-pct">0 %</strong>
+            </div>
+            <div class="kpi-card">
+              <span>Flashcards 3D</span>
+              <strong id="bilan-fc-score">0 / 8</strong>
+            </div>
+            <div class="kpi-card">
+              <span>QCM (3 niveaux)</span>
+              <strong id="bilan-qcm-score">0 / 24</strong>
+            </div>
+            <div class="kpi-card">
+              <span>Labo Chromatique</span>
+              <strong id="bilan-labo-score">0 / 9 défis</strong>
+            </div>
+          </div>
+
+          <div class="bilan-two-cols">
+            <div class="bilan-panel">
+              <h3>📈 Mon évolution locale</h3>
+              <p class="panel-hint">Chaque exercice terminé enregistre ton pourcentage uniquement sur ton appareil.</p>
+              <div id="bilan-history-chart" class="history-chart"></div>
+            </div>
+
+            <div class="bilan-panel">
+              <h3>🎯 Mes points à revoir avant l’évaluation</h3>
+              <p class="panel-hint">Remédiation personnalisée selon tes derniers résultats :</p>
+              <div id="bilan-remediation-list" class="remediation-list"></div>
+            </div>
+          </div>
+
+          <div class="bilan-panel">
+            <h3>🏆 Détail par niveau (Progression 1 → 2 → 3)</h3>
+            <div id="bilan-levels-table" class="levels-summary-grid"></div>
+          </div>
+
+          <div class="bilan-rgpd-footer">
+            <strong>Notice RGPD (Belgique / Wallonie) :</strong>
+            Version bêta à stockage strictement local (<code>localStorage</code>). Aucun nom, aucun compte et aucune donnée personnelle ne sont collectés ni transmis à un serveur. Des fiches de remédiation papier complémentaires sont également disponibles dans ton dossier élève (section 3.5.8).
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
