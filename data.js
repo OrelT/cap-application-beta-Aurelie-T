@@ -27,7 +27,7 @@ const FLASHCARDS = [
   {
     id: 1,
     title: "La synthèse additive",
-    img: "assets/01_synthese_additive.png",
+    img: "01_synthese_additive.png",
     accent: "#CC1917",
     textAccent: "#A61110",
     paperRef: "Fiche A & Théorie 3.5.9",
@@ -42,7 +42,7 @@ const FLASHCARDS = [
   {
     id: 2,
     title: "La synthèse soustractive",
-    img: "assets/02_synthese_soustractive.png",
+    img: "02_synthese_soustractive.png",
     accent: "#941761",
     textAccent: "#831255",
     paperRef: "Fiche A & Théorie 3.5.9",
@@ -57,7 +57,7 @@ const FLASHCARDS = [
   {
     id: 3,
     title: "Le cercle chromatique",
-    img: "assets/03_cercle_chromatique.png",
+    img: "03_cercle_chromatique.png",
     accent: "#6A2784",
     textAccent: "#5B1E73",
     paperRef: "Fiche B & Atelier 3.5.5",
@@ -68,7 +68,7 @@ const FLASHCARDS = [
   {
     id: 4,
     title: "Les couleurs primaires",
-    img: "assets/04_primaires_notext.png",
+    img: "04_primaires_notext.png",
     accent: "#0F5494",
     textAccent: "#0B467D",
     paperRef: "Fiche A & Fiche B (3.5.8)",
@@ -79,7 +79,7 @@ const FLASHCARDS = [
   {
     id: 5,
     title: "Les couleurs secondaires",
-    img: "assets/05_secondaires_notext.png",
+    img: "05_secondaires_notext.png",
     accent: "#45AD3C",
     textAccent: "#1D6F24",
     paperRef: "Annexe 3.5.6 & Fiche C",
@@ -95,7 +95,7 @@ const FLASHCARDS = [
   {
     id: 6,
     title: "Les couleurs tertiaires",
-    img: "assets/06_tertiaires_notext.png",
+    img: "06_tertiaires_notext.png",
     accent: "#158296",
     textAccent: "#0C5F6E",
     paperRef: "Annexe 3.5.6 & Fiche C",
@@ -114,7 +114,7 @@ const FLASHCARDS = [
   {
     id: 7,
     title: "Les couleurs chaudes",
-    img: "assets/07_chaudes.png",
+    img: "07_chaudes.png",
     accent: "#F18B3B",
     textAccent: "#9A3412",
     paperRef: "Fiche B & Fiche C (3.5.8)",
@@ -125,7 +125,7 @@ const FLASHCARDS = [
   {
     id: 8,
     title: "Les couleurs froides",
-    img: "assets/08_froides.png",
+    img: "08_froides.png",
     accent: "#26367B",
     paperRef: "Fiche B & Fiche C (3.5.8)",
     html: `
