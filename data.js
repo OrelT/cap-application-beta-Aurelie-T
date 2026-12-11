@@ -143,7 +143,7 @@ const QCM_LEVELS = [
     desc: "Vérifie les définitions clés : synthèses RVB/CMJ, primaires, secondaires, tertiaires et températures.",
     questions: [
       {
-        q: "Quel type de synthèse crée des couleurs en additionnant de la lumière ?",
+        q: "Quelle synthèse utilise la lumière (écrans : télévision, ordinateur, smartphone) pour produire des couleurs ?",
         options: ["La synthèse soustractive (CMJ/CMJN)", "La synthèse additive (RVB)", "La synthèse acrylique", "La synthèse complémentaire"],
         ans: 1,
         cardId: 1,
@@ -229,19 +229,19 @@ const QCM_LEVELS = [
         exp: "En pratique, les encres CMJ mélangées donnent un brun/gris boueux : le Noir (CMJN) garantit des textes nets et de vraies ombres."
       },
       {
-        q: "Tu crées une bannière animée destinée uniquement à une chaîne YouTube. Quelle synthèse et quel mode colorimétrique choisis-tu ?",
+        q: "Tu crées une bannière animée destinée uniquement à une chaîne YouTube. Quelle synthèse choisis-tu ?",
         options: [
-          "Synthèse soustractive (CMJN) car c’est plus précis",
-          "Synthèse additive (RVB) car le visuel s’affiche sur écran lumineux",
-          "Synthèse soustractive (CMJ) sans noir",
-          "Peu importe, RVB et CMJN fonctionnent à l’identique"
+          "La synthèse soustractive (CMJN)",
+          "La synthèse additive (RVB)",
+          "La synthèse soustractive (CMJ)",
+          "Indifféremment RVB ou CMJN"
         ],
         ans: 1,
         cardId: 1,
         exp: "Tout support diffusé uniquement sur écran (web, vidéo, smartphone) utilise la synthèse additive (RVB)."
       },
       {
-        q: "En additionnant deux par deux les lumières RVB de la synthèse additive, quelles trois teintes obtient-on ?",
+        q: "En mélangeant deux par deux les trois lumières RVB, quelles trois couleurs obtient-on ?",
         options: ["Orange, Vert, Violet", "Cyan, Magenta, Jaune", "Noir, Gris, Blanc", "Rouge-orangé, Bleu-vert, Jaune-vert"],
         ans: 1,
         cardId: 1,
@@ -296,7 +296,7 @@ const QCM_LEVELS = [
         exp: "Exemple concret d’atelier : pour dessiner une fraise au crayon de couleur, on pose d’abord un léger voile de sa couleur complémentaire (vert) dans la zone d’ombre, puis on repasse au rouge par-dessus — les deux teintes opposées se neutralisent pour créer une ombre réaliste !"
       },
       {
-        q: "Quelle couleur se trouve coincée exactement entre le Cyan et le Magenta sur le cercle chromatique ?",
+        q: "Quelle couleur se trouve placée exactement entre le Cyan et le Magenta sur le cercle chromatique ?",
         options: ["Le Vert", "L’Orange", "Le Violet", "Le Jaune-vert"],
         ans: 2,
         cardId: 5,
@@ -324,7 +324,7 @@ const QCM_LEVELS = [
         exp: "Neige et fraîcheur → couleurs froides (cyan, bleu-vert, bleu-violet). Application mobile sur écran → synthèse additive (RVB)."
       },
       {
-        context: "Brief client B : Une boulangerie artisanale fait imprimer 2 000 dépliants papier pour annoncer son pain chaud au feu de bois.",
+        context: "Brief client B : Une boulangerie artisanale fait imprimer 2 000 dépliants papier pour annoncer son pain cuit au feu de bois.",
         q: "Quelle palette et quelle synthèse recommandes-tu ?",
         options: [
           "Jaune, jaune-orangé et orange en synthèse additive (RVB)",
@@ -351,11 +351,11 @@ const QCM_LEVELS = [
       },
       {
         context: "Brief client C : Un festival d’été de musique latine souhaite une série de stories Instagram très énergiques et festives.",
-        q: "Quelle réponse est complète et rigoureuse pour justifier ton choix ?",
+        q: "Quelle réponse est complète et rigoureuse pour cette commande ?",
         options: [
-          "Couleurs chaudes (jaune, orange, rouge-orangé) pour l’énergie + synthèse additive (RVB) car diffusé sur écran",
-          "Couleurs chaudes + « RVB » sans autre explication",
-          "Couleurs chaudes + synthèse soustractive (CMJN) pour que ça ressorte mieux sur smartphone",
+          "Couleurs chaudes (jaune, orange, rouge-orangé) + synthèse additive (RVB)",
+          "Couleurs chaudes + « RVB » (sans nommer la synthèse)",
+          "Couleurs chaudes (jaune, orange, rouge-orangé) + synthèse soustractive (CMJN)",
           "Couleurs froides (cyan, violet) + synthèse additive (RVB)"
         ],
         ans: 0,
@@ -367,7 +367,7 @@ const QCM_LEVELS = [
         q: "Quelle est la bonne démarche en deux étapes ?",
         options: [
           "Mélanger Cyan + Magenta pour faire du vert, puis ajouter du cyan",
-          "Mélanger Cyan + Jaune pour obtenir du Vert (S), puis mélanger ce Vert avec du Cyan (P)",
+          "Mélanger Cyan + Jaune pour obtenir du Vert, puis mélanger ce Vert avec du Cyan",
           "Mélanger Jaune + Magenta, puis ajouter du cyan",
           "Mélanger les trois primaires en proportions égales"
         ],
@@ -392,8 +392,8 @@ const QCM_LEVELS = [
         context: "Brief client D : Une association écologique publie une affiche A3 imprimée dans la rue pour protéger les forêts et les rivières.",
         q: "Quelle combinaison correspond exactement au cahier des charges ?",
         options: [
-          "Vert, jaune-vert et bleu-vert (couleurs froides évoquant nature et eau) en synthèse soustractive (CMJN)",
-          "Vert et bleu-vert en synthèse additive (RVB)",
+          "Vert, jaune-vert et bleu-vert en synthèse soustractive (CMJN)",
+          "Vert, jaune-vert et bleu-vert en synthèse additive (RVB)",
           "Rouge-violet et magenta en synthèse soustractive (CMJN)",
           "Jaune et orange en synthèse additive (RVB)"
         ],
@@ -456,14 +456,14 @@ const LABO_CONFIG = {
 };
 
 const DUEL_RVB_CMJN = [
-  { text: "Crée des couleurs en additionnant de la lumière", side: "RVB", exp: "Additif = on additionne de la lumière (Rouge, Vert, Bleu).", cardId: 1 },
-  { text: "Utilise des encres, peintures ou pigments", side: "CMJN", exp: "Soustractif = pigments et encres (Cyan, Magenta, Jaune + Noir).", cardId: 2 },
+  { text: "Crée des couleurs à partir de la lumière", side: "RVB", exp: "Synthèse additive = on additionne de la lumière (Rouge, Vert, Bleu).", cardId: 1 },
+  { text: "Utilise des encres, peintures ou pigments", side: "CMJN", exp: "Synthèse soustractive = pigments et encres (Cyan, Magenta, Jaune + Noir).", cardId: 2 },
   { text: "Utilisée pour les écrans (TV, smartphone, ordinateur)", side: "RVB", exp: "Tous les écrans lumineux fonctionnent en synthèse additive (RVB).", cardId: 1 },
   { text: "Sans encre ni peinture, le support reste blanc", side: "CMJN", exp: "Sur papier blanc, l’absence d’encre laisse voir le blanc du support.", cardId: 2 },
   { text: "Avec les 3 couleurs de base au maximum, on obtient du blanc", side: "RVB", exp: "Rouge + Vert + Bleu lumineux au max = lumière blanche !", cardId: 1 },
   { text: "On ajoute du Noir (N) en imprimerie pour des textes nets", side: "CMJN", exp: "CMJ seul donne un brun/gris très sombre → on ajoute le N (CMJN).", cardId: 2 },
   { text: "Plus on mélange de couleurs ensemble, plus le résultat s’assombrit", side: "CMJN", exp: "En synthèse soustractive, les pigments absorbent la lumière et assombrissent le mélange.", cardId: 2 },
-  { text: "En mélangeant les 3 lumières deux par deux, on obtient Cyan, Magenta, Jaune", side: "RVB", exp: "R+V = Jaune, V+B = Cyan, R+B = Magenta !", cardId: 1 }
+  { text: "En mélangeant les 3 couleurs de base deux par deux, on obtient Cyan, Magenta, Jaune", side: "RVB", exp: "R+V = Jaune, V+B = Cyan, R+B = Magenta !", cardId: 1 }
 ];
 
 const DUEL_VF_PRO = [
@@ -499,7 +499,7 @@ const DETECTIVE_CASES = {
 
 const STUDIO_COMMANDES = {
   1: {
-    brief: "Commande 1 (Support PAPIER) : Une commune organise un « Marché d’Automne chaleureux » (châtaignes grillées, feu de bois, ambiance conviviale) et te demande une affiche A3 imprimée.",
+    brief: "Commande 1 (Support PAPIER) : Une commune organise un « Marché d’Automne » (châtaignes grillées, feu de bois, ambiance conviviale) et te demande une affiche A3 imprimée.",
     steps: [
       {
         q: "Étape 1/3 — Quelle famille de couleurs et quelles teintes choisis-tu pour le message ?",
@@ -582,20 +582,20 @@ const STUDIO_COMMANDES = {
       {
         q: "Étape 1/3 — Pour le MENU IMPRIMÉ sur carton, quelle synthèse complète prépares-tu ?",
         options: [
-          "La synthèse soustractive (CMJN) car le menu est imprimé avec des encres sur un support physique",
-          "La synthèse additive (RVB) car c’est plus lumineux",
-          "Aucune synthèse particulière"
+          "La synthèse soustractive (CMJN)",
+          "La synthèse additive (RVB)",
+          "Simplement « CMJN » (sans nommer la synthèse)"
         ],
         ans: 0,
-        exp: "Oui ! Tout support imprimé (menu, flyer, affiche) passe obligatoirement en synthèse soustractive (CMJN).",
+        exp: "Oui ! Tout support imprimé (menu, flyer, affiche) passe obligatoirement en synthèse soustractive (CMJN) — toujours écrite en entier.",
         cardId: 2
       },
       {
         q: "Étape 2/3 — Pour les VISUELS RÉSEAUX SOCIAUX sur smartphone, quelle synthèse complète utilises-tu ?",
         options: [
-          "La synthèse soustractive (CMJN) comme pour le menu",
-          "La synthèse additive (RVB) car les visuels sont affichés sur des écrans lumineux",
-          "Uniquement le noir et blanc"
+          "La synthèse soustractive (CMJN)",
+          "La synthèse additive (RVB)",
+          "Simplement « RVB » (sans nommer la synthèse)"
         ],
         ans: 1,
         exp: "Parfait ! En agence, un graphiste adapte toujours sa synthèse au support final : CMJN pour le print, RVB pour le web/écrans.",
@@ -661,41 +661,103 @@ const INTRUDER_CHALLENGES = [
   }
 ];
 
-// Concepts clés souples pour l'auto-évaluation orale/écrite des 8 Flashcards 3D (avec les propres mots de l'élève !)
-const ORAL_CONCEPTS = {
-  1: [
-    { label: "lumière / écrans (TV, PC, smartphone)", words: ["lumiere", "ecran", "tele", "tv", "ordinateur", "pc", "smartphone", "telephone", "tablette", "numerique", "addition"] },
-    { label: "les 3 lumières de base (Rouge, Vert, Bleu / RVB)", words: ["rvb", "rgb", "rouge", "vert", "bleu"] },
-    { label: "effet (noir sans lumière / blanc au maximum)", words: ["blanc", "noir", "maximum", "max", "sans lumiere", "cyan", "magenta", "jaune"] }
-  ],
-  2: [
-    { label: "encres, peintures, pigments ou impression papier", words: ["encre", "peinture", "pigment", "papier", "impression", "imprimer", "imprimerie", "acrylique", "matiere", "art"] },
-    { label: "les 3 couleurs de base (Cyan, Magenta, Jaune / CMJ / CMJN)", words: ["cmj", "cmjn", "cyan", "magenta", "jaune"] },
-    { label: "ajout du noir (CMJN) ou assombrissement des mélanges", words: ["noir", "sombre", "fonce", "brun", "blanc", "support"] }
-  ],
-  3: [
-    { label: "cercle / roue qui organise les 12 couleurs", words: ["cercle", "roue", "organise", "classe", "12", "douze", "relations", "representation"] },
-    { label: "primaires, secondaires et tertiaires", words: ["primaire", "secondaire", "tertiaire"] },
-    { label: "repérer les opposées (complémentaires) ou associations", words: ["oppose", "complementaire", "association", "harmonie", "chaude", "froide", "temperature"] }
-  ],
-  4: [
-    { label: "les 3 couleurs : cyan, magenta et jaune", words: ["cyan", "magenta", "jaune"] },
-    { label: "couleurs de base qu’on ne peut PAS obtenir par mélange", words: ["base", "impossible", "peut pas", "pas creer", "pas melanger", "pas fabriquer", "pas obtenir", "pures", "propres"] }
-  ],
-  5: [
-    { label: "mélange de 2 couleurs primaires (en proportions égales)", words: ["deux", "2", "primaire", "melange", "egales", "moitie"] },
-    { label: "les résultats : vert, orange et violet", words: ["vert", "orange", "violet"] }
-  ],
-  6: [
-    { label: "mélange d’une primaire + une secondaire voisine", words: ["primaire", "secondaire", "voisine", "cote", "intermediaire"] },
-    { label: "6 couleurs (ex. jaune-orangé, rouge-orangé, bleu-vert, jaune-vert…)", words: ["6", "six", "jaune-orange", "rouge-orange", "rouge-violet", "bleu-violet", "bleu-vert", "jaune-vert", "orange", "violet", "vert"] }
-  ],
-  7: [
-    { label: "sensations : feu, soleil, chaleur, énergie, passion", words: ["feu", "soleil", "chaleur", "chaud", "energie", "passion", "creativite", "dynamisme", "braise"] },
-    { label: "bornes sur le cercle : du jaune au rouge-violet", words: ["jaune", "rouge-violet", "orange", "magenta", "rouge"] }
-  ],
-  8: [
-    { label: "sensations : eau, glace, nuit, nature, calme", words: ["eau", "glace", "froid", "nuit", "vegetation", "nature", "calme", "spiritualite", "fraicheur", "mer"] },
-    { label: "bornes sur le cercle : du violet au jaune-vert", words: ["violet", "jaune-vert", "cyan", "bleu", "vert"] }
-  ]
+// Analyse sémantique locale rigoureuse pour les 8 Flashcards 3D :
+// - vérifie les idées clés (dans les propres mots de l'élève)
+// - détecte les erreurs de sens, inversions et confusions (redFlags) pour ne JAMAIS valider une phrase fausse !
+const ORAL_RULES = {
+  1: {
+    summary: "Couleurs créées avec de la lumière (écrans : TV, PC, smartphone) à partir de Rouge, Vert, Bleu (RVB) ; sans lumière = noir, 3 lumières au max = blanc.",
+    concepts: [
+      { label: "lumière / écrans (TV, PC, smartphone)", any: ["lumiere", "lumieres", "lumineux", "lumineuse", "ecran", "ecrans", "tele", "television", "tv", "ordinateur", "pc", "smartphone", "telephone", "tablette", "additionne", "additionner", "addition"] },
+      { label: "les 3 lumières de base (Rouge, Vert, Bleu / RVB)", any: ["rvb", "rgb"], minCount: { words: ["rouge", "vert", "bleu"], count: 2 } },
+      { label: "effet (noir sans lumière / blanc au maximum / CMJ deux par deux)", any: ["blanc", "noir", "maximum", "max", "deux par deux", "2 par 2"] }
+    ],
+    redFlags: [
+      { regex: /\b(encre|encres|peinture|peintures|pigment|pigments|imprimer|imprimerie|impression|papier|acrylique|cmjn)\b/, unless: /\b(pas|contraire|oppose|difference|alors que|tandis que)\b/, msg: "Attention : tu sembles confondre avec la synthèse soustractive (encres, peintures, papier, CMJN) ! La synthèse additive fonctionne uniquement avec de la LUMIÈRE (écrans, RVB)." },
+      { regex: /\b(pas|jamais|aucune|sans)\s+(de\s+|la\s+|d\s+)?(lumiere|ecran|rvb|rgb)\b/, unless: /\bsans lumiere.{0,25}\bnoir\b|\bnoir.{0,25}\bsans lumiere\b/, msg: "Attention au sens : la synthèse additive repose justement sur la LUMIÈRE (écrans) et les 3 lumières RVB !" },
+      { regex: /\b(sans lumiere|aucune lumiere|eteint).{0,25}\bblanc\b|\b(maximum|max|trois lumieres|3 lumieres|toutes).{0,25}\bnoir\b/, msg: "Sens inversé ! Sans lumière, l’écran est NOIR ; avec les 3 lumières RVB au maximum, on obtient du BLANC." }
+    ]
+  },
+  2: {
+    summary: "Couleurs créées en mélangeant des encres, peintures ou pigments (art, impression papier) à partir de Cyan, Magenta, Jaune (CMJ) + Noir en imprimerie (CMJN).",
+    concepts: [
+      { label: "encres, peintures, pigments ou impression papier", any: ["encre", "encres", "peinture", "peintures", "pigment", "pigments", "papier", "impression", "imprimer", "imprimerie", "acrylique", "matiere"] },
+      { label: "les 3 couleurs de base (Cyan, Magenta, Jaune / CMJ / CMJN)", any: ["cmj", "cmjn"], minCount: { words: ["cyan", "magenta", "jaune"], count: 2 } },
+      { label: "support blanc sans encre, assombrissement ou ajout du Noir (CMJN)", any: ["noir", "sombre", "assombri", "assombrit", "fonce", "foncee", "brun", "blanc", "cmjn"] }
+    ],
+    redFlags: [
+      { regex: /\b(lumiere|lumieres|ecran|ecrans|television|tele|smartphone|rvb|rgb|additive)\b/, unless: /\b(pas|contraire|oppose|difference|absorbe|absorbent|alors que|tandis que)\b/, msg: "Attention : tu sembles confondre avec la synthèse additive (lumière, écrans, RVB) ! En synthèse soustractive, on utilise des ENCRES / PEINTURES (CMJ / CMJN)." },
+      { regex: /\b(pas|jamais|sans)\s+(d\s+|de\s+|les\s+)?(encre|peinture|pigment|cmj|cmjn)\b/, unless: /\bsans encre.{0,25}\bblanc\b|\bblanc.{0,25}\bsans encre\b/, msg: "Attention au sens : la synthèse soustractive utilise bien des encres, peintures ou pigments (CMJ/CMJN) !" },
+      { regex: /\b(plus on melange|plus de pigments|plus d encre).{0,30}\b(clair|eclaire|blanc|lumineux)\b/, msg: "Sens inversé ! Plus on ajoute de pigments en synthèse soustractive, plus la couleur s’ASSOMBRIT." }
+    ]
+  },
+  3: {
+    summary: "Représentation visuelle circulaire qui organise les 12 couleurs (primaires, secondaires, tertiaires) et aide à repérer opposées/complémentaires et harmonies.",
+    concepts: [
+      { label: "cercle / roue organisant les 12 couleurs", any: ["12", "douze"], requireAlso: ["cercle", "roue", "couleur", "couleurs", "teinte", "teintes", "organise", "classe", "representation"] },
+      { label: "les 3 catégories (primaires, secondaires, tertiaires)", minCount: { words: ["primaire", "secondaire", "tertiaire"], count: 2 } },
+      { label: "relations, couleurs opposées (complémentaires) ou harmonies", any: ["oppose", "opposee", "opposees", "complementaire", "complementaires", "harmonie", "harmonies", "association", "associations", "chaude", "chaudes", "froide", "froides", "temperature", "relations", "relation"] }
+    ],
+    redFlags: [
+      { regex: /\b(3|trois|6|six|8|huit|10|dix|24)\s+(couleurs|teintes)\s+(au total|en tout|seulement|uniquement)\b/, msg: "Attention : le cercle chromatique étudié en classe comporte exactement 12 couleurs (3 primaires + 3 secondaires + 6 tertiaires)." },
+      { regex: /\b(carre|triangle|ligne droite)\b/, unless: /\b(pas|non|triangle central)\b/, msg: "Attention : le cercle chromatique organise les 12 couleurs sous forme de CERCLE." }
+    ]
+  },
+  4: {
+    summary: "Les 3 couleurs de base en synthèse soustractive (Cyan, Magenta, Jaune) : impossibles à obtenir en mélangeant d’autres couleurs.",
+    concepts: [
+      { label: "les 3 couleurs : cyan, magenta et jaune", any: ["cmj"], minCount: { words: ["cyan", "magenta", "jaune"], count: 2 } },
+      { label: "couleurs de base impossibles à obtenir par mélange", any: ["impossible", "ne peut pas", "peut pas", "peux pas", "pas creer", "pas les creer", "pas fabriquer", "pas les fabriquer", "pas obtenir", "pas les obtenir", "pas reproduire", "pas melanger", "propres a elles", "pures", "aucun melange"] }
+    ],
+    redFlags: [
+      { regex: /\b(rouge|vert|orange|violet)\b/, unless: /\b(pas|non|contraire|secondaire|tertiaire|rvb|lumiere)\b/, msg: "Attention au vocabulaire d’atelier : les 3 couleurs primaires en synthèse soustractive sont Cyan, Magenta et Jaune (et non rouge, vert, orange ou violet) !" },
+      { regex: /\b(on peut|peuvent|obtenue|obtenues|cree|creees|fabrique|fabriquees).{0,25}\b(melang|creer|fabriquer|obtenir)\b/, unless: /\b(ne|pas|impossible|jamais|aucun|ni)\b/, msg: "Attention au sens : les couleurs primaires NE PEUVENT PAS être fabriquées en mélangeant d’autres couleurs ! Ce sont les teintes de base pures." }
+    ]
+  },
+  5: {
+    summary: "Obtenues en mélangeant 2 couleurs primaires en proportions égales : Vert (Cyan+Jaune), Orange (Magenta+Jaune) et Violet (Magenta+Cyan).",
+    concepts: [
+      { label: "mélange de 2 couleurs primaires (en proportions égales)", requireAllGroups: [["melange", "melangeant", "melanger", "combine", "addition"], ["deux", "2"], ["primaire", "primaires"]] },
+      { label: "les résultats : vert, orange et violet", minCount: { words: ["vert", "orange", "violet"], count: 2 } }
+    ],
+    redFlags: [
+      { regex: /\b(trois|3)\s+(couleurs\s+)?primaires\b/, unless: /\b(pas|non)\b/, msg: "Attention : mélanger les 3 primaires ensemble donne un brun/gris sombre ! Une secondaire s’obtient avec seulement DEUX primaires." },
+      { regex: /\bprimaire.{0,20}\bsecondaire\b|\bsecondaire.{0,20}\bprimaire\b/, unless: /\b(entre|situee|placee|pas|tertiaire)\b/, msg: "Attention : mélanger une primaire + une secondaire voisine donne une couleur TERTIAIRE, pas une secondaire !" },
+      { regex: /\b(impossible|ne peut pas|peut pas).{0,25}\b(melang|fabriquer|creer|obtenir)\b/, msg: "Attention au sens : ce sont les primaires qu’on ne peut pas fabriquer ; les secondaires s’obtiennent bien par mélange de 2 primaires !" }
+    ]
+  },
+  6: {
+    summary: "Obtenues en mélangeant 1 couleur primaire + 1 couleur secondaire voisine (6 teintes : jaune-orangé, rouge-orangé, rouge-violet, bleu-violet, bleu-vert, jaune-vert).",
+    concepts: [
+      { label: "mélange d’une primaire + une secondaire voisine", requireAllGroups: [["primaire", "primaires"], ["secondaire", "secondaires"]] },
+      { label: "6 teintes intermédiaires (ex. jaune-orangé, bleu-vert, rouge-violet…)", any: ["6", "six", "intermediaire", "intermediaires", "voisine", "voisines"], minCount: { words: ["jaune-orange", "rouge-orange", "rouge-violet", "bleu-violet", "bleu-vert", "jaune-vert"], count: 2 } }
+    ],
+    redFlags: [
+      { regex: /\b(deux|2)\s+(couleurs\s+)?primaires\b/, unless: /\b(pas|non|secondaire)\b/, msg: "Attention : mélanger 2 primaires donne une couleur SECONDAIRE ! Une tertiaire = 1 primaire + 1 secondaire voisine." },
+      { regex: /\b(noir|blanc)\b/, unless: /\b(pas|non|clarte|valeur)\b/, msg: "Attention : ajouter du blanc ou du noir modifie la clarté (valeur), cela ne crée pas une couleur tertiaire !" },
+      { regex: /\b(trois|3)\s+(couleurs\s+)?primaires\b/, unless: /\b(pas|non)\b/, msg: "Attention : les 3 primaires ensemble donnent un brun/gris sombre, pas une couleur tertiaire !" }
+    ]
+  },
+  7: {
+    summary: "Évoquent le feu, le soleil, la chaleur, l’énergie et la passion ; sur le cercle, elles vont du jaune au rouge-violet inclus.",
+    concepts: [
+      { label: "sensations : feu, soleil, chaleur, énergie, passion", any: ["feu", "soleil", "chaleur", "energie", "passion", "creativite", "dynamisme", "dynamique", "braise", "ete", "chaleureux", "chaleureuse"] },
+      { label: "teintes / bornes : du jaune au rouge-violet inclus", minCount: { words: ["jaune", "rouge-violet", "orange", "rouge-orange", "jaune-orange", "magenta"], count: 2 } }
+    ],
+    redFlags: [
+      { regex: /\b(eau|glace|neige|hiver|nuit|calme|fraicheur|mer|cyan|vert|bleu-vert|jaune-vert|bleu-violet)\b/, unless: /\b(pas|non|contraire|oppose|face au cyan|contre|jusqu|avant|sauf)\b/, msg: "Attention : tu cites une teinte ou une sensation liée aux couleurs FROIDES ! Les couleurs chaudes évoquent le feu/soleil et vont du jaune au rouge-violet." },
+      { regex: /\bdu violet au jaune-vert\b/, msg: "Sens inversé ! Du violet au jaune-vert, ce sont les couleurs FROIDES. Les couleurs chaudes vont du jaune au rouge-violet." }
+    ]
+  },
+  8: {
+    summary: "Évoquent l’eau, la glace, la nuit, la végétation et le calme ; sur le cercle, elles vont du violet au jaune-vert inclus.",
+    concepts: [
+      { label: "sensations : eau, glace, nuit, nature/végétation, calme, fraîcheur", any: ["eau", "glace", "nuit", "vegetation", "nature", "calme", "spiritualite", "fraicheur", "frais", "mer", "hiver", "neige", "foret", "apaisant", "apaisante"] },
+      { label: "teintes / bornes : du violet au jaune-vert inclus", minCount: { words: ["violet", "jaune-vert", "cyan", "bleu", "vert", "bleu-vert", "bleu-violet"], count: 2 } }
+    ],
+    redFlags: [
+      { regex: /\b(feu|soleil|chaleur|braise|orange|rouge-orange|jaune-orange|rouge-violet|magenta)\b/, unless: /\b(pas|non|contraire|oppose|sauf|apres)\b/, msg: "Attention : tu cites une teinte ou une sensation liée aux couleurs CHAUDES ! Les couleurs froides évoquent l’eau/la glace/le calme et vont du violet au jaune-vert." },
+      { regex: /\bdu jaune au rouge-violet\b/, msg: "Sens inversé ! Du jaune au rouge-violet, ce sont les couleurs CHAUDES. Les couleurs froides vont du violet au jaune-vert." }
+    ]
+  }
 };

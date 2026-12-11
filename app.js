@@ -460,54 +460,114 @@
     });
   }
 
+  function hasWordToken(norm, token) {
+    const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`(^|[^a-z0-9-])${escaped}([^a-z0-9-]|$)`).test(norm);
+  }
+
+  function matchConceptRule(norm, c) {
+    if (c.requireAllGroups) {
+      return c.requireAllGroups.every((grp) => grp.some((w) => hasWordToken(norm, w)));
+    }
+    let matched = false;
+    if (c.any && c.any.some((w) => hasWordToken(norm, w))) {
+      matched = true;
+    }
+    if (!matched && c.minCount) {
+      const hits = c.minCount.words.filter((w) => hasWordToken(norm, w)).length;
+      if (hits >= c.minCount.count) matched = true;
+    }
+    if (matched && c.requireAlso) {
+      if (!c.requireAlso.some((w) => hasWordToken(norm, w))) matched = false;
+    }
+    return matched;
+  }
+
   function evaluateOralExplanation() {
     const list = getFilteredCards();
     const card = list[fcIndex];
     const inp = document.getElementById("fc-oral-input");
     const res = document.getElementById("fc-oral-result");
     const raw = (inp.value || "").trim();
-    if (!raw) {
+    if (!raw || raw.length < 4) {
       res.hidden = false;
       res.className = "feedback-box";
       res.innerHTML = `<div class="feedback-title">💬 Parle au micro ou écris une courte phrase avec tes mots avant de vérifier !</div>`;
       return;
     }
 
-    const norm = normalizeText(raw);
-    const concepts = ORAL_CONCEPTS[card.id] || [];
+    const norm = normalizeText(raw).replace(/\s+/g, " ").trim();
+    const rule = ORAL_RULES[card.id];
+    const concepts = (rule && rule.concepts) || [];
+    const redFlags = (rule && rule.redFlags) || [];
+
+    // 1. Vérifier d'abord les contradictions / confusions de sens (prioritaire : ne JAMAIS valider une phrase fausse !)
+    const detectedErrors = [];
+    redFlags.forEach((rf) => {
+      if (rf.regex.test(norm)) {
+        if (!rf.unless || !rf.unless.test(norm)) {
+          detectedErrors.push(rf.msg);
+        }
+      }
+    });
+
+    // Garde-fou supplémentaire : négation globale qui inverse une définition (hors carte 4 "ne peut pas être créée")
+    if (card.id !== 4 && /\b(ce n est pas|n est pas|ne sont pas|n utilise pas|pas du tout)\b/.test(norm) && detectedErrors.length === 0) {
+      if (!/\b(contraire|mais|plutot|alors que|tandis que|pas un noir|pas une tertiaire)\b/.test(norm)) {
+        detectedErrors.push("Attention à la négation dans ta phrase : vérifie bien le sens exact par rapport à la définition officielle ci-dessous !");
+      }
+    }
+
     const found = [];
     const missing = [];
     concepts.forEach((c) => {
-      const hit = c.words.some((w) => norm.includes(w));
-      if (hit) found.push(c.label);
+      if (matchConceptRule(norm, c)) found.push(c.label);
       else missing.push(c.label);
     });
 
+    const summaryHtml = rule && rule.summary
+      ? `<p style="margin:6px 0 4px; font-size:0.88rem;"><strong>Repère officiel (vérifie le sens) :</strong> ${rule.summary}</p>`
+      : "";
+
     res.hidden = false;
+    if (detectedErrors.length > 0) {
+      res.className = "feedback-box ko";
+      res.innerHTML = `
+        <div class="feedback-title">❌ Erreur de sens repérée dans ta réponse</div>
+        <p>${detectedErrors.map((m) => `• ${m}`).join("<br>")}</p>
+        ${summaryHtml}
+        <p style="margin:0; font-size:0.86rem;">📖 Retourne la carte pour relire la définition exacte ou consulte <strong>${card.paperRef}</strong>.</p>`;
+      return;
+    }
+
     if (found.length === concepts.length) {
       res.className = "feedback-box ok";
       res.innerHTML = `
-        <div class="feedback-title">✅ Réponse complète (${found.length} / ${concepts.length} éléments clés) !</div>
-        <p>Bravo, tu as parfaitement expliqué avec tes propres mots : <strong>${found.join(" ; ")}</strong>.</p>
-        <p style="margin:0; font-size:0.86rem;">Retourne la carte pour relire la formulation exacte ou clique sur « Je maîtrise ✓ » !</p>`;
+        <div class="feedback-title">✅ Très bien (${found.length} / ${concepts.length} idées clés présentes) !</div>
+        <p>Tu as bien abordé : <strong>${found.join(" ; ")}</strong>.</p>
+        ${summaryHtml}
+        <p style="margin:0; font-size:0.86rem;">Si ta phrase correspond bien au sens du repère officiel, clique sur « Je maîtrise ✓ » !</p>`;
     } else if (found.length >= 2) {
-      res.className = "feedback-box ok";
+      res.className = "feedback-box";
       res.innerHTML = `
-        <div class="feedback-title">✅ Très bien (${found.length} / ${concepts.length} éléments clés trouvés) !</div>
-        <p>Tu as bien pensé à : <strong>${found.join(" ; ")}</strong>.<br>Pour rendre ta réponse encore plus complète, pense aussi à préciser : <strong>${missing.join(" ; ")}</strong>.</p>
+        <div class="feedback-title">💡 Presque complet (${found.length} / ${concepts.length} idées clés) !</div>
+        <p>Bien pensé à : <strong>${found.join(" ; ")}</strong>.<br>Pour être complet(e), pense aussi à préciser : <strong>${missing.join(" ; ")}</strong>.</p>
+        ${summaryHtml}
         <p style="margin:0; font-size:0.86rem;">📖 Cours papier : <strong>${card.paperRef}</strong>.</p>`;
     } else if (found.length === 1) {
       res.className = "feedback-box";
       res.innerHTML = `
-        <div class="feedback-title">💡 Réponse partielle (${found.length} / ${concepts.length} élément trouvé) — bon début !</div>
-        <p>Tu as bien donné un premier élément : <strong>${found[0]}</strong>, mais ce n’est pas encore la définition complète.<br>Il manque encore : <strong>${missing.join(" ; ")}</strong>.</p>
-        <p style="margin:0; font-size:0.86rem;">📖 Retourne la carte pour voir la définition complète ou relis <strong>${card.paperRef}</strong>.</p>`;
+        <div class="feedback-title">💡 Réponse partielle (${found.length} / ${concepts.length} idée trouvée) — à compléter</div>
+        <p>Tu as donné un premier élément : <strong>${found[0]}</strong>, mais la définition n’est pas encore complète.<br>Il manque encore : <strong>${missing.join(" ; ")}</strong>.</p>
+        ${summaryHtml}
+        <p style="margin:0; font-size:0.86rem;">📖 Retourne la carte ou relis <strong>${card.paperRef}</strong>.</p>`;
     } else {
       res.className = "feedback-box ko";
       res.innerHTML = `
-        <div class="feedback-title">💡 Pas encore (0 / ${concepts.length} élément clé) — voici les repères à retenir :</div>
-        <p>Pour expliquer <strong>${card.title}</strong>, pense à mentionner : <strong>${missing.join(" ; ")}</strong>.</p>
-        <p style="margin:0; font-size:0.86rem;">📖 Clique sur la carte pour lire le verso ou consulte <strong>${card.paperRef}</strong> dans ton dossier.</p>`;
+        <div class="feedback-title">❌ Pas encore (0 / ${concepts.length} idée clé) — voici les repères :</div>
+        <p>Pour expliquer <strong>${card.title}</strong>, pense à préciser : <strong>${missing.join(" ; ")}</strong>.</p>
+        ${summaryHtml}
+        <p style="margin:0; font-size:0.86rem;">📖 Clique sur la carte pour lire le verso ou consulte <strong>${card.paperRef}</strong>.</p>`;
     }
   }
 
