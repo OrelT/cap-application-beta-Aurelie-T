@@ -491,28 +491,61 @@
 
     const rec = new SR();
     rec.lang = "fr-FR";
-    rec.interimResults = false;
+    rec.continuous = true;
+    rec.interimResults = true;
     rec.maxAlternatives = 1;
     activeRec = rec;
+
+    const inp = document.getElementById("fc-oral-input");
+    let finalTranscript = (inp.value || "").trim();
+    if (finalTranscript) finalTranscript += " ";
+    let silenceTimer = null;
+
+    const resetSilenceTimer = () => {
+      if (silenceTimer) clearTimeout(silenceTimer);
+      silenceTimer = setTimeout(() => {
+        try { rec.stop(); } catch (e) {}
+      }, 7000); // s'arrête automatiquement après 7 secondes de silence
+    };
+
     micBtn.classList.add("btn-mic-recording");
-    micBtn.textContent = "🔴 J’écoute…";
+    micBtn.textContent = "⏹️ Arrêter le micro (j’écoute…)";
+    res.hidden = false;
+    res.className = "feedback-box";
+    res.innerHTML = `<div class="feedback-title">🎙️ Micro actif — parle tranquillement !</div>
+      <p style="margin:0;">Prends ton temps : le micro reste ouvert et s’arrêtera automatiquement après 7 secondes de silence (ou clique sur « ⏹️ Arrêter »).</p>`;
+    resetSilenceTimer();
 
     rec.onresult = (ev) => {
-      const transcript = ev.results[0][0].transcript;
-      document.getElementById("fc-oral-input").value = transcript;
-      evaluateOralExplanation();
+      let interim = "";
+      for (let i = ev.resultIndex; i < ev.results.length; i++) {
+        const piece = ev.results[i][0].transcript;
+        if (ev.results[i].isFinal) finalTranscript += piece + " ";
+        else interim += piece;
+      }
+      inp.value = (finalTranscript + interim).trim();
+      resetSilenceTimer();
     };
     rec.onerror = (ev) => {
+      if (silenceTimer) clearTimeout(silenceTimer);
+      if (ev && ev.error === "no-speech") return;
       res.hidden = false;
       res.className = "feedback-box";
       const code = (ev && ev.error) ? ` (${ev.error})` : "";
       res.innerHTML = `<div class="feedback-title">🎙️ Dictée web indisponible${code}</div>
-        <p style="margin:0;">Sur certains smartphones, le lecteur de QR code bloque le micro web : ouvre le lien dans Safari/Chrome, ou touche le champ texte ci-dessous et utilise le <strong>micro 🎙️ de ton clavier GSM</strong> !</p>`;
+        <p style="margin:0;">Ouvre le lien directement dans Safari/Chrome, ou touche le champ texte ci-dessous et utilise le <strong>micro 🎙️ de ton clavier GSM</strong> !</p>`;
     };
     rec.onend = () => {
+      if (silenceTimer) clearTimeout(silenceTimer);
       activeRec = null;
       micBtn.classList.remove("btn-mic-recording");
       micBtn.textContent = "🎤 Activer le micro";
+      if ((inp.value || "").trim()) {
+        res.hidden = false;
+        res.className = "feedback-box";
+        res.innerHTML = `<div class="feedback-title">🎙️ Enregistrement terminé !</div>
+          <p style="margin:0;">Relis (ou complète) ton explication ci-dessus, puis clique sur <strong>« ✓ Vérifier ma réponse »</strong> pour recevoir ton retour !</p>`;
+      }
     };
     try { rec.start(); } catch (e) {}
   });
