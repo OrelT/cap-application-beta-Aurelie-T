@@ -452,16 +452,16 @@
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); evaluateOralExplanation(); }
   });
 
-  // Web Speech API (micro) — avec conseil clair sur la dictée clavier GSM (100 % compatible iPhone & Android !)
+  // Web Speech API (micro) — fr-FR + demande explicite d'autorisation micro sur mobile
   const micBtn = document.getElementById("fc-mic-btn");
-  micBtn.addEventListener("click", () => {
+  micBtn.addEventListener("click", async () => {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     const res = document.getElementById("fc-oral-result");
     if (!SR) {
       res.hidden = false;
       res.className = "feedback-box";
       res.innerHTML = `<div class="feedback-title">🎙️ Astuce dictée vocale sur GSM :</div>
-        <p style="margin:0;">Ce navigateur bloque le micro web direct. <strong>Astuce qui marche sur tous les iPhone et Android :</strong> touche le champ texte ci-dessous puis appuie sur le petit <strong>micro 🎙️ de ton clavier téléphone</strong> pour dicter ta réponse à voix haute !</p>`;
+        <p style="margin:0;">Ce navigateur ne supporte pas le micro web direct. <strong>Astuce qui marche sur tous les iPhone et Android :</strong> touche le champ texte ci-dessous puis appuie sur le petit <strong>micro 🎙️ de ton clavier téléphone</strong> pour dicter ta réponse à voix haute !</p>`;
       document.getElementById("fc-oral-input").focus();
       return;
     }
@@ -474,8 +474,23 @@
       return;
     }
 
+    // Demander explicitement l'accès micro au navigateur (déclenche la pop-up iOS/Android)
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach((t) => t.stop());
+      } catch (permErr) {
+        res.hidden = false;
+        res.className = "feedback-box";
+        res.innerHTML = `<div class="feedback-title">🎙️ Autorisation micro refusée sur ce navigateur</div>
+          <p style="margin:0;">Autorise le micro dans les réglages du site, ou touche le champ texte ci-dessous puis utilise le <strong>micro 🎙️ intégré au clavier de ton GSM</strong> (il fonctionne toujours !).</p>`;
+        document.getElementById("fc-oral-input").focus();
+        return;
+      }
+    }
+
     const rec = new SR();
-    rec.lang = "fr-BE";
+    rec.lang = "fr-FR";
     rec.interimResults = false;
     rec.maxAlternatives = 1;
     activeRec = rec;
@@ -487,11 +502,12 @@
       document.getElementById("fc-oral-input").value = transcript;
       evaluateOralExplanation();
     };
-    rec.onerror = () => {
+    rec.onerror = (ev) => {
       res.hidden = false;
       res.className = "feedback-box";
-      res.innerHTML = `<div class="feedback-title">🎙️ Micro bloqué par le navigateur</div>
-        <p style="margin:0;">Autorise le micro dans les réglages du navigateur, ou utilise simplement le petit <strong>micro 🎙️ intégré au clavier de ton GSM</strong> après avoir touché le champ texte ci-dessous (ça fonctionne partout !).</p>`;
+      const code = (ev && ev.error) ? ` (${ev.error})` : "";
+      res.innerHTML = `<div class="feedback-title">🎙️ Dictée web indisponible${code}</div>
+        <p style="margin:0;">Sur certains smartphones, le lecteur de QR code bloque le micro web : ouvre le lien dans Safari/Chrome, ou touche le champ texte ci-dessous et utilise le <strong>micro 🎙️ de ton clavier GSM</strong> !</p>`;
     };
     rec.onend = () => {
       activeRec = null;
