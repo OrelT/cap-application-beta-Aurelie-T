@@ -147,7 +147,7 @@ const QCM_LEVELS = [
         options: ["La synthèse soustractive (CMJ/CMJN)", "La synthèse additive (RVB)", "La synthèse acrylique", "La synthèse complémentaire"],
         ans: 1,
         cardId: 1,
-        exp: "La synthèse additive additionne trois lumières de base : Rouge, Vert et Bleu (RVB), utilisées sur tous les écrans."
+        exp: "La synthèse additive additionne trois lumières de base : Rouge, Vert et Bleu (RVB) sur tous les écrans. Astuce : en additionnant RVB deux par deux (R+V = Jaune, V+B = Cyan, R+B = Magenta), on retrouve justement les 3 couleurs de la synthèse soustractive (CMJ) !"
       },
       {
         q: "En synthèse additive, qu’obtient-on si aucune des trois lumières RVB n’est allumée ?",
@@ -161,7 +161,7 @@ const QCM_LEVELS = [
         options: ["Rouge, Vert, Bleu", "Cyan, Magenta, Jaune", "Orange, Vert, Violet", "Bleu, Blanc, Rouge"],
         ans: 1,
         cardId: 4,
-        exp: "En peinture comme en imprimerie, les 3 primaires sont le Cyan, le Magenta et le Jaune (CMJ)."
+        exp: "En peinture comme en imprimerie, les 3 primaires sont le Cyan, le Magenta et le Jaune (CMJ). Pense au vocabulaire précis d’atelier : on dit « cyan » (pas bleu clair) et « magenta » (pas rose) !"
       },
       {
         q: "Pourquoi dit-on que le cyan, le magenta et le jaune sont des couleurs « primaires » ?",
@@ -173,7 +173,7 @@ const QCM_LEVELS = [
         ],
         ans: 1,
         cardId: 4,
-        exp: "Ce sont les couleurs de base impossibles à obtenir par mélange : on part toujours de ces 3 teintes pures."
+        exp: "Le cyan, le magenta et le jaune sont les seules couleurs propres à elles-mêmes, impossibles à reproduire par mélange d’encres ou de peintures : en atelier, on part toujours de ces 3 teintes pures."
       },
       {
         q: "Comment obtient-on une couleur secondaire ?",
@@ -257,7 +257,7 @@ const QCM_LEVELS = [
         ],
         ans: 1,
         cardId: 6,
-        exp: "Une tertiaire s’obtient uniquement en mélangeant une primaire avec une secondaire VOISINE sur le cercle."
+        exp: "Une tertiaire s’obtient uniquement en mélangeant une primaire avec une secondaire VOISINE. Ajouter du noir ou du blanc change seulement la clarté (valeur), mélanger les 3 primaires donne un brun/gris très sombre, et deux opposées se neutralisent en un brun/gris rompu."
       },
       {
         q: "Pourquoi le jaune-vert est-il classé dans les couleurs FROIDES malgré la présence du jaune ?",
@@ -293,7 +293,7 @@ const QCM_LEVELS = [
         ],
         ans: 1,
         cardId: 3,
-        exp: "Deux couleurs opposées (complémentaires) sur le cercle se neutralisent en un brun/gris riche, idéal pour des ombres réalistes."
+        exp: "Exemple concret d’atelier : pour dessiner une fraise au crayon de couleur, on pose d’abord un léger voile de sa couleur complémentaire (vert) dans la zone d’ombre, puis on repasse au rouge par-dessus — les deux teintes opposées se neutralisent pour créer une ombre réaliste !"
       },
       {
         q: "Quelle couleur se trouve coincée exactement entre le Cyan et le Magenta sur le cercle chromatique ?",
@@ -619,10 +619,10 @@ const STUDIO_COMMANDES = {
 
 const DUO_QUESTIONS = [
   { q: "Cyan + Jaune en peinture, ça donne quoi ?", opts: ["Vert", "Orange", "Violet", "Bleu-vert"], ans: 0, tip: "Cyan + Jaune = Vert (Théorie 3.5.9 / Annexe 3.5.6).", cardId: 5 },
-  { q: "Le Jaune-vert est-il chaud ou froid ?", opts: ["Froid", "Chaud", "Neutre", "Primaire"], ans: 0, tip: "Le jaune-vert est la dernière couleur FROIDE (Fiche B / 3.5.9).", cardId: 8 },
+  { q: "Le Jaune-vert est-il chaud ou froid ?", opts: ["Froid", "Chaud", "Neutre", "Primaire"], ans: 0, tip: "Le jaune est très sensible : une petite touche de cyan (eau, glace, fraîcheur) suffit pour le faire basculer côté FROID (dernière couleur froide — Fiche B / 3.5.9).", cardId: 8 },
   { q: "Quelle synthèse sert pour un écran de smartphone ?", opts: ["Synthèse soustractive (CMJN)", "Synthèse additive (RVB)", "Synthèse acrylique", "Synthèse tertiaire"], ans: 1, tip: "Écran = lumière = Synthèse additive (RVB) (Fiche A / 3.5.9).", cardId: 1 },
   { q: "Magenta + Orange donne quelle tertiaire ?", opts: ["Jaune-orangé", "Rouge-orangé", "Rouge-violet", "Violet"], ans: 1, tip: "Magenta (P) + Orange (S) = Rouge-orangé (T) (Annexe 3.5.6).", cardId: 6 },
-  { q: "Le Rouge-violet appartient à quelle famille ?", opts: ["Couleurs froides", "Couleurs chaudes", "Couleurs primaires", "Couleurs achromatiques"], ans: 1, tip: "Majorité de magenta chaud → Couleurs CHAUDES ! (3.5.9).", cardId: 7 },
+  { q: "Le Rouge-violet appartient à quelle famille ?", opts: ["Couleurs froides", "Couleurs chaudes", "Couleurs primaires", "Couleurs achromatiques"], ans: 1, tip: "Dans le rouge-violet (magenta + violet), la couleur chaude (magenta) est majoritaire (~2/3 contre ~1/3 de cyan) → Couleurs CHAUDES ! (3.5.9).", cardId: 7 },
   { q: "Que donne le mélange des 3 lumières RVB au maximum ?", opts: ["Du noir", "Du brun", "Du blanc", "Du gris"], ans: 2, tip: "3 lumières RVB au maximum = Blanc ! (Fiche A / 3.5.9).", cardId: 1 },
   { q: "Quelles 2 couleurs mélanger pour obtenir du Bleu-violet ?", opts: ["Cyan + Violet", "Magenta + Violet", "Cyan + Vert", "Jaune + Violet"], ans: 0, tip: "Bleu-violet (T) = Cyan (P) + Violet (S) (Fiche C / 3.5.6).", cardId: 6 },
   { q: "Pour imprimer une affiche papier, quelle synthèse complète utilise-t-on ?", opts: ["Synthèse additive (RVB)", "Synthèse soustractive (CMJN)", "Synthèse lumineuse", "Synthèse primaire"], ans: 1, tip: "Impression papier = encres = Synthèse soustractive (CMJN) (3.5.9).", cardId: 2 }
