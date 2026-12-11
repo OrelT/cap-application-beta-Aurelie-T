@@ -11,10 +11,42 @@
     flashcards: {}, // { 1: "ok" | "review", ... }
     qcmBest: {},    // { "qcm-1": { score, total, pct }, ... }
     qcmMissed: [],  // [cardId, ...]
+    qcmSaved: null, // { lvlId, questions, idx, score, wrongQuestions, isRetryErrors, savedAt } — valid 2 hours!
     laboBest: {},   // { "labo-cercle-1": { score, total, pct }, ... }
     laboMissed: [], // [{ label, cardId, paperRef }, ...]
     history: []     // [{ label, pct, date }]
   });
+
+  const QCM_SAVE_TTL_MS = 2 * 60 * 60 * 1000; // 2 heures
+
+  function getValidSavedQcm() {
+    if (!state.qcmSaved) return null;
+    if (Date.now() - state.qcmSaved.savedAt > QCM_SAVE_TTL_MS) {
+      state.qcmSaved = null;
+      saveState();
+      return null;
+    }
+    return state.qcmSaved;
+  }
+
+  function persistActiveQcm() {
+    if (!activeQcm) return;
+    state.qcmSaved = {
+      lvlId: activeQcm.lvl.id,
+      questions: activeQcm.questions,
+      idx: activeQcm.idx,
+      score: activeQcm.score,
+      wrongQuestions: activeQcm.wrongQuestions,
+      isRetryErrors: activeQcm.isRetryErrors,
+      savedAt: Date.now()
+    };
+    saveState();
+  }
+
+  function clearSavedQcm() {
+    state.qcmSaved = null;
+    saveState();
+  }
 
   function loadState() {
     try {
@@ -227,6 +259,7 @@
 
   // ==================== 4. MODULE 1 : FLASHCARDS 3D + MICRO ====================
   let fcFilter = "all";
+  let fcHideVisual = false; // false = Niv. 1 (avec visuels), true = Niv. 2 (sans visuels)
   let fcIndex = 0;
   let fcFlipped = false;
   let activeRec = null;
@@ -246,7 +279,50 @@
     if (res) { res.hidden = true; res.className = "feedback-box"; res.innerHTML = ""; }
   }
 
+  function updateReturnToQcmBanner() {
+    const saved = getValidSavedQcm();
+    const banner = document.getElementById("fc-return-qcm-banner");
+    if (!banner) return;
+    if (saved) {
+      const lvl = QCM_LEVELS.find((l) => l.id === saved.lvlId);
+      banner.hidden = false;
+      document.getElementById("fc-return-qcm-text").textContent =
+        `${lvl ? lvl.title : "QCM"} — Question ${saved.idx + 1} / ${saved.questions.length} (sauvegardé 2 h).`;
+    } else {
+      banner.hidden = true;
+    }
+  }
+
+  document.getElementById("btn-fc-return-qcm").addEventListener("click", () => {
+    const saved = getValidSavedQcm();
+    if (saved) resumeSavedQcm(saved);
+    else switchView("qcm");
+  });
+
+  document.getElementById("fc-mode-visual").addEventListener("click", () => {
+    fcHideVisual = false;
+    fcFlipped = false;
+    document.getElementById("fc-mode-visual").classList.add("active");
+    document.getElementById("fc-mode-novisual").classList.remove("active");
+    renderFlashcard();
+  });
+
+  document.getElementById("fc-mode-novisual").addEventListener("click", () => {
+    fcHideVisual = true;
+    fcFlipped = false;
+    document.getElementById("fc-mode-novisual").classList.add("active");
+    document.getElementById("fc-mode-visual").classList.remove("active");
+    renderFlashcard();
+  });
+
+  document.getElementById("fc-kbd-btn").addEventListener("click", () => {
+    const inp = document.getElementById("fc-oral-input");
+    inp.focus();
+    inp.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+
   function renderFlashcard() {
+    updateReturnToQcmBanner();
     const reviewCount = FLASHCARDS.filter((c) => state.flashcards[c.id] === "review").length;
     document.getElementById("fc-review-count").textContent = reviewCount;
     if (fcFilter === "review" && reviewCount === 0) {
@@ -277,8 +353,19 @@
     document.getElementById("fc-num-back").style.background = card.accent;
 
     const img = document.getElementById("fc-img");
-    img.src = card.img;
-    img.alt = card.title;
+    const noVis = document.getElementById("fc-novisual-placeholder");
+    const tagEl = document.getElementById("fc-front-tag");
+    if (fcHideVisual) {
+      img.hidden = true;
+      noVis.hidden = false;
+      tagEl.textContent = "NIVEAU 2 — MOT SEUL (SANS VISUEL)";
+    } else {
+      img.hidden = false;
+      noVis.hidden = true;
+      img.src = card.img;
+      img.alt = card.title;
+      tagEl.textContent = "NIVEAU 1 — MOT & VISUEL";
+    }
 
     const tFront = document.getElementById("fc-title-front");
     tFront.textContent = card.title;
@@ -333,33 +420,39 @@
     });
 
     res.hidden = false;
-    if (found.length === concepts.length || (concepts.length >= 3 && found.length >= 2)) {
+    if (found.length === concepts.length) {
       res.className = "feedback-box ok";
       res.innerHTML = `
-        <div class="feedback-title">✅ Super explication avec tes propres mots !</div>
-        <p>Tu as bien évoqué : <strong>${found.join(" ; ")}</strong>.${missing.length ? `<br>Petit bonus à ajouter pour être encore plus précis(e) : <em>${missing.join(" ; ")}</em>.` : " Tu as tous les repères clés !"}</p>
-        <p style="margin:0; font-size:0.86rem;">Retourne la carte pour relire la définition complète ou clique sur « Je maîtrise ✓ » !</p>`;
-    } else if (found.length >= 1) {
+        <div class="feedback-title">✅ Réponse complète (${found.length} / ${concepts.length} éléments clés) !</div>
+        <p>Bravo, tu as parfaitement expliqué avec tes propres mots : <strong>${found.join(" ; ")}</strong>.</p>
+        <p style="margin:0; font-size:0.86rem;">Retourne la carte pour relire la formulation exacte ou clique sur « Je maîtrise ✓ » !</p>`;
+    } else if (found.length >= 2) {
+      res.className = "feedback-box ok";
+      res.innerHTML = `
+        <div class="feedback-title">✅ Très bien (${found.length} / ${concepts.length} éléments clés trouvés) !</div>
+        <p>Tu as bien pensé à : <strong>${found.join(" ; ")}</strong>.<br>Pour rendre ta réponse encore plus complète, pense aussi à préciser : <strong>${missing.join(" ; ")}</strong>.</p>
+        <p style="margin:0; font-size:0.86rem;">📖 Cours papier : <strong>${card.paperRef}</strong>.</p>`;
+    } else if (found.length === 1) {
       res.className = "feedback-box";
       res.innerHTML = `
-        <div class="feedback-title">💡 Tu es sur la bonne voie !</div>
-        <p>Bien vu pour : <strong>${found.join(" ; ")}</strong>.<br>Pour compléter ton explication, pense aussi à mentionner : <strong>${missing.join(" ; ")}</strong>.</p>
-        <p style="margin:0; font-size:0.86rem;">📖 À revoir : retourne la carte ou consulte <strong>${card.paperRef}</strong>.</p>`;
+        <div class="feedback-title">💡 Réponse partielle (${found.length} / ${concepts.length} élément trouvé) — bon début !</div>
+        <p>Tu as bien donné un premier élément : <strong>${found[0]}</strong>, mais ce n’est pas encore la définition complète.<br>Il manque encore : <strong>${missing.join(" ; ")}</strong>.</p>
+        <p style="margin:0; font-size:0.86rem;">📖 Retourne la carte pour voir la définition complète ou relis <strong>${card.paperRef}</strong>.</p>`;
     } else {
       res.className = "feedback-box ko";
       res.innerHTML = `
-        <div class="feedback-title">💡 Pas encore tout à fait — voici les repères clés à retenir :</div>
-        <p>Pour expliquer <strong>${card.title}</strong>, pense à parler de : <strong>${missing.join(" ; ")}</strong>.</p>
-        <p style="margin:0; font-size:0.86rem;">📖 Clique sur la carte pour lire le verso, ou relis <strong>${card.paperRef}</strong> dans ton dossier !</p>`;
+        <div class="feedback-title">💡 Pas encore (0 / ${concepts.length} élément clé) — voici les repères à retenir :</div>
+        <p>Pour expliquer <strong>${card.title}</strong>, pense à mentionner : <strong>${missing.join(" ; ")}</strong>.</p>
+        <p style="margin:0; font-size:0.86rem;">📖 Clique sur la carte pour lire le verso ou consulte <strong>${card.paperRef}</strong> dans ton dossier.</p>`;
     }
   }
 
   document.getElementById("fc-oral-check").addEventListener("click", evaluateOralExplanation);
   document.getElementById("fc-oral-input").addEventListener("keydown", (e) => {
-    if (e.key === "Enter") { e.preventDefault(); evaluateOralExplanation(); }
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); evaluateOralExplanation(); }
   });
 
-  // Web Speech API (micro) — 100 % navigateur, avec fallback clavier doux
+  // Web Speech API (micro) — avec conseil clair sur la dictée clavier GSM (100 % compatible iPhone & Android !)
   const micBtn = document.getElementById("fc-mic-btn");
   micBtn.addEventListener("click", () => {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -367,8 +460,8 @@
     if (!SR) {
       res.hidden = false;
       res.className = "feedback-box";
-      res.innerHTML = `<div class="feedback-title">⌨️ Micro vocal non pris en charge sur ce navigateur</div>
-        <p style="margin:0;">Pas de souci : tape simplement ton explication avec tes mots dans le champ ci-dessus puis clique sur « Vérifier » !</p>`;
+      res.innerHTML = `<div class="feedback-title">🎙️ Astuce dictée vocale sur GSM :</div>
+        <p style="margin:0;">Ce navigateur bloque le micro web direct. <strong>Astuce qui marche sur tous les iPhone et Android :</strong> touche le champ texte ci-dessous puis appuie sur le petit <strong>micro 🎙️ de ton clavier téléphone</strong> pour dicter ta réponse à voix haute !</p>`;
       document.getElementById("fc-oral-input").focus();
       return;
     }
@@ -387,7 +480,7 @@
     rec.maxAlternatives = 1;
     activeRec = rec;
     micBtn.classList.add("btn-mic-recording");
-    micBtn.textContent = "🔴 J’écoute… (parle !)";
+    micBtn.textContent = "🔴 J’écoute…";
 
     rec.onresult = (ev) => {
       const transcript = ev.results[0][0].transcript;
@@ -397,8 +490,8 @@
     rec.onerror = () => {
       res.hidden = false;
       res.className = "feedback-box";
-      res.innerHTML = `<div class="feedback-title">🎤 Micro indisponible ou non autorisé</div>
-        <p style="margin:0;">Autorise le micro dans ton navigateur ou écris directement ton explication dans le champ texte !</p>`;
+      res.innerHTML = `<div class="feedback-title">🎙️ Micro bloqué par le navigateur</div>
+        <p style="margin:0;">Autorise le micro dans les réglages du navigateur, ou utilise simplement le petit <strong>micro 🎙️ intégré au clavier de ton GSM</strong> après avoir touché le champ texte ci-dessous (ça fonctionne partout !).</p>`;
     };
     rec.onend = () => {
       activeRec = null;
@@ -464,8 +557,17 @@
     renderFlashcard();
   });
 
-  // ==================== 5. MODULE 2 : QCM 3 NIVEAUX ====================
+  // ==================== 5. MODULE 2 : QCM 3 NIVEAUX (AVEC PAUSE 2H & MÉLANGE) ====================
   let activeQcm = null;
+
+  function shuffleQuestionOptions(qObj) {
+    const pairs = qObj.options.map((txt, idx) => ({ txt, isCorrect: idx === qObj.ans }));
+    const mixed = shuffle(pairs);
+    return Object.assign({}, qObj, {
+      options: mixed.map((p) => p.txt),
+      ans: mixed.findIndex((p) => p.isCorrect)
+    });
+  }
 
   function renderQcmPicker() {
     const picker = document.getElementById("qcm-level-picker");
@@ -473,6 +575,17 @@
     document.getElementById("qcm-summary").hidden = true;
     picker.hidden = false;
     picker.innerHTML = "";
+
+    const saved = getValidSavedQcm();
+    const resBanner = document.getElementById("qcm-resume-banner");
+    if (saved) {
+      const lvl = QCM_LEVELS.find((l) => l.id === saved.lvlId);
+      resBanner.hidden = false;
+      document.getElementById("qcm-resume-text").textContent =
+        `${lvl ? lvl.title : "QCM"} — Question ${saved.idx + 1} / ${saved.questions.length} (score actuel : ${saved.score}).`;
+    } else {
+      resBanner.hidden = true;
+    }
 
     QCM_LEVELS.forEach((lvl) => {
       const best = state.qcmBest[lvl.id];
@@ -493,8 +606,44 @@
     });
   }
 
+  function resumeSavedQcm(saved) {
+    const lvl = QCM_LEVELS.find((l) => l.id === saved.lvlId) || QCM_LEVELS[0];
+    activeQcm = {
+      lvl,
+      questions: saved.questions,
+      idx: saved.idx,
+      score: saved.score,
+      wrongQuestions: saved.wrongQuestions || [],
+      isRetryErrors: !!saved.isRetryErrors
+    };
+    switchView("qcm");
+    document.getElementById("qcm-resume-banner").hidden = true;
+    document.getElementById("qcm-level-picker").hidden = true;
+    document.getElementById("qcm-summary").hidden = true;
+    document.getElementById("qcm-runner").hidden = false;
+    renderQcmQuestion();
+  }
+
+  document.getElementById("btn-qcm-resume").addEventListener("click", () => {
+    const saved = getValidSavedQcm();
+    if (saved) resumeSavedQcm(saved);
+  });
+  document.getElementById("btn-qcm-discard").addEventListener("click", () => {
+    clearSavedQcm();
+    renderQcmPicker();
+  });
+
   function startQcmLevel(lvl, questionList, isRetryErrors = false) {
-    activeQcm = { lvl, questions: questionList.slice(), idx: 0, score: 0, wrongQuestions: [], isRetryErrors };
+    activeQcm = {
+      lvl,
+      questions: questionList.map(shuffleQuestionOptions),
+      idx: 0,
+      score: 0,
+      wrongQuestions: [],
+      isRetryErrors
+    };
+    persistActiveQcm();
+    document.getElementById("qcm-resume-banner").hidden = true;
     document.getElementById("qcm-level-picker").hidden = true;
     document.getElementById("qcm-summary").hidden = true;
     document.getElementById("qcm-runner").hidden = false;
@@ -510,6 +659,8 @@
 
     document.getElementById("qcm-progress-text").textContent = `Question ${activeQcm.idx + 1} / ${total}`;
     document.getElementById("qcm-bar").style.width = `${Math.round((activeQcm.idx / total) * 100)}%`;
+    document.getElementById("qcm-next-top").hidden = true;
+    document.getElementById("qcm-save-toast").hidden = true;
 
     const ctxEl = document.getElementById("qcm-context");
     if (qObj.context) { ctxEl.hidden = false; ctxEl.textContent = qObj.context; }
@@ -566,23 +717,59 @@
       fbText.innerHTML = `${qObj.exp}<br><small>📖 <strong>À relire :</strong> ${cardRefText(qObj.cardId)}</small>`;
       if (card) {
         remBtn.hidden = false;
-        remBtn.textContent = `🃏 Ouvrir Flashcard ${card.id} (${card.title})`;
-        remBtn.onclick = () => openFlashcardById(card.id);
+        remBtn.textContent = `🃏 Voir Flashcard ${card.id} (ton QCM reste en pause !)`;
+        remBtn.onclick = () => {
+          // Advance saved index if they already answered this question so returning lands cleanly on next question!
+          const nextIdx = activeQcm.idx < activeQcm.questions.length - 1 ? activeQcm.idx + 1 : activeQcm.idx;
+          state.qcmSaved = {
+            lvlId: activeQcm.lvl.id,
+            questions: activeQcm.questions,
+            idx: nextIdx,
+            score: activeQcm.score,
+            wrongQuestions: activeQcm.wrongQuestions,
+            isRetryErrors: activeQcm.isRetryErrors,
+            savedAt: Date.now()
+          };
+          saveState();
+          openFlashcardById(card.id);
+        };
       }
     }
 
-    const nextBtn = document.getElementById("qcm-next-btn");
-    nextBtn.textContent = activeQcm.idx < activeQcm.questions.length - 1 ? "Question suivante →" : "Voir mon résultat →";
+    persistActiveQcm();
+    const isLast = activeQcm.idx >= activeQcm.questions.length - 1;
+    const nextLabel = isLast ? "Résultat →" : "Suivante ›";
+    document.getElementById("qcm-next-btn").textContent = isLast ? "Voir mon résultat →" : "Question suivante →";
+    const topNext = document.getElementById("qcm-next-top");
+    topNext.textContent = nextLabel;
+    topNext.hidden = false;
     fb.hidden = false;
   }
 
-  document.getElementById("qcm-next-btn").addEventListener("click", () => {
-    if (activeQcm.idx < activeQcm.questions.length - 1) { activeQcm.idx++; renderQcmQuestion(); }
-    else finishQcmLevel();
+  function advanceQcm() {
+    if (!activeQcm) return;
+    if (activeQcm.idx < activeQcm.questions.length - 1) {
+      activeQcm.idx++;
+      persistActiveQcm();
+      renderQcmQuestion();
+    } else {
+      finishQcmLevel();
+    }
+  }
+
+  document.getElementById("qcm-next-btn").addEventListener("click", advanceQcm);
+  document.getElementById("qcm-next-top").addEventListener("click", advanceQcm);
+  document.getElementById("qcm-save-pause").addEventListener("click", () => {
+    persistActiveQcm();
+    document.getElementById("qcm-save-toast").hidden = false;
   });
-  document.getElementById("qcm-quit").addEventListener("click", renderQcmPicker);
+  document.getElementById("qcm-quit").addEventListener("click", () => {
+    persistActiveQcm();
+    renderQcmPicker();
+  });
 
   function finishQcmLevel() {
+    clearSavedQcm();
     const total = activeQcm.questions.length;
     const pct = Math.round((activeQcm.score / total) * 100);
 
@@ -623,6 +810,7 @@
       <div class="feedback-actions" style="margin-top:16px;">
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           ${activeQcm.wrongQuestions.length > 0 ? `<button id="btn-qcm-retry-wrong" class="btn btn-warm" type="button">🎯 Réentraîner uniquement mes erreurs (${activeQcm.wrongQuestions.length})</button>` : ""}
+          <button id="btn-qcm-export-pdf" class="btn btn-outline-blue" type="button">📄 Enregistrer mon récap PDF</button>
           <button id="btn-qcm-back-picker" class="btn btn-secondary" type="button">Tous les niveaux</button>
         </div>
         ${nextLvl ? `<button id="btn-qcm-next-lvl" class="btn btn-primary" type="button">Passer au Niveau ${nextLvl.level} →</button>` : `<button id="btn-qcm-goto-labo" class="btn btn-primary" type="button">Essayer le Labo Chromatique →</button>`}
@@ -631,6 +819,7 @@
     sumEl.querySelectorAll("[data-open-card]").forEach((b) => b.addEventListener("click", () => openFlashcardById(Number(b.dataset.openCard))));
     const retryBtn = document.getElementById("btn-qcm-retry-wrong");
     if (retryBtn) retryBtn.addEventListener("click", () => startQcmLevel(activeQcm.lvl, activeQcm.wrongQuestions, true));
+    document.getElementById("btn-qcm-export-pdf").addEventListener("click", () => { switchView("bilan"); setTimeout(() => window.print(), 250); });
     document.getElementById("btn-qcm-back-picker").addEventListener("click", renderQcmPicker);
     const nextLvlBtn = document.getElementById("btn-qcm-next-lvl");
     if (nextLvlBtn) nextLvlBtn.addEventListener("click", () => startQcmLevel(nextLvl, nextLvl.questions));
@@ -1410,6 +1599,7 @@
       <div class="feedback-actions" style="margin-top:16px;">
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           ${laboSession.wrongTasks.length > 0 ? `<button id="btn-labo-retry" class="btn btn-warm" type="button">🎯 Réentraîner uniquement mes erreurs (${laboSession.wrongTasks.length})</button>` : ""}
+          <button id="btn-labo-export-pdf" class="btn btn-outline-blue" type="button">📄 Enregistrer mon récap PDF</button>
           <button id="btn-labo-back" class="btn btn-secondary" type="button">Choisir un autre défi</button>
         </div>
         ${nextCfg ? `<button id="btn-labo-next" class="btn btn-primary" type="button">Passer au Niveau ${nextCfg.level} →</button>` : `<button id="btn-labo-bilan" class="btn btn-primary" type="button">Voir mon bilan &amp; PDF →</button>`}
@@ -1418,6 +1608,7 @@
     sumEl.querySelectorAll("[data-open-card]").forEach((b) => b.addEventListener("click", () => openFlashcardById(Number(b.dataset.openCard))));
     const retry = document.getElementById("btn-labo-retry");
     if (retry) retry.addEventListener("click", () => startLaboChallenge(laboSession.tab, laboSession.cfg, laboSession.wrongTasks));
+    document.getElementById("btn-labo-export-pdf").addEventListener("click", () => { switchView("bilan"); setTimeout(() => window.print(), 250); });
     document.getElementById("btn-labo-back").addEventListener("click", renderLaboPicker);
     const nextBtn = document.getElementById("btn-labo-next");
     if (nextBtn) nextBtn.addEventListener("click", () => startLaboChallenge(laboSession.tab, nextCfg));

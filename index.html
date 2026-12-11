@@ -168,12 +168,22 @@
 
       <!-- VUE MODULE 1 : FLASHCARDS 3D -->
       <section id="view-flashcards" class="view">
+        <div id="fc-return-qcm-banner" class="resume-banner" hidden>
+          <div>
+            <strong>📌 QCM en pause :</strong>
+            <span id="fc-return-qcm-text"></span>
+          </div>
+          <button id="btn-fc-return-qcm" class="btn btn-primary btn-sm" type="button">↩ Revenir au QCM</button>
+        </div>
+
         <div class="section-head">
           <div>
             <h2>🃏 Flashcards 3D — Les 8 notions clés</h2>
-            <p class="section-sub">Clique ou touche la carte pour la retourner en 3D, puis indique si tu la maîtrises.</p>
+            <p class="section-sub">Commence avec les visuels (Niveau 1), puis teste ta mémoire <strong>sans visuels</strong> (Niveau 2) !</p>
           </div>
           <div class="filter-pills">
+            <button id="fc-mode-visual" class="pill-btn active" type="button">👁️ Niv. 1 : Avec visuels</button>
+            <button id="fc-mode-novisual" class="pill-btn" type="button">🧠 Niv. 2 : Sans visuels</button>
             <button id="fc-filter-all" class="pill-btn active" type="button">Toutes (8)</button>
             <button id="fc-filter-review" class="pill-btn" type="button">À revoir (<span id="fc-review-count">0</span>)</button>
           </div>
@@ -185,45 +195,51 @@
             <span id="fc-status-badge" class="status-badge">À découvrir</span>
           </div>
 
-          <div class="fc-scene" id="fc-scene" tabindex="0" role="button" aria-label="Retourner la flashcard">
-            <div class="fc-card" id="fc-card">
-              <!-- RECTO -->
-              <div class="fc-face fc-front" id="fc-front">
-                <div class="fc-accent-bar" id="fc-front-bar"></div>
-                <div class="fc-face-top">
-                  <span class="fc-num-circle" id="fc-num">1</span>
-                  <span class="fc-face-tag">RECTO — MOT &amp; VISUEL</span>
-                </div>
-                <div class="fc-img-box">
-                  <img id="fc-img" src="" alt="">
-                </div>
-                <div class="fc-divider"></div>
-                <h3 id="fc-title-front" class="fc-title"></h3>
-                <p class="fc-flip-hint">↻ Clique ou touche la carte pour voir la définition</p>
-              </div>
+          <div class="fc-carousel-row">
+            <button id="fc-prev" class="fc-side-arrow" type="button" aria-label="Carte précédente" title="Carte précédente">‹</button>
 
-              <!-- VERSO -->
-              <div class="fc-face fc-back" id="fc-back">
-                <div class="fc-accent-bar" id="fc-back-bar"></div>
-                <div class="fc-face-top">
-                  <span class="fc-num-circle" id="fc-num-back">1</span>
-                  <span class="fc-face-tag">VERSO — DÉFINITION &amp; REPÈRES</span>
+            <div class="fc-scene" id="fc-scene" tabindex="0" role="button" aria-label="Retourner la flashcard">
+              <div class="fc-card" id="fc-card">
+                <!-- RECTO -->
+                <div class="fc-face fc-front" id="fc-front">
+                  <div class="fc-accent-bar" id="fc-front-bar"></div>
+                  <div class="fc-face-top">
+                    <span class="fc-num-circle" id="fc-num">1</span>
+                    <span class="fc-face-tag" id="fc-front-tag">RECTO — MOT &amp; VISUEL</span>
+                  </div>
+                  <div class="fc-img-box" id="fc-img-box">
+                    <img id="fc-img" src="" alt="">
+                    <div id="fc-novisual-placeholder" class="fc-novisual-box" hidden>
+                      <span class="fc-novisual-icon" aria-hidden="true">🧠</span>
+                      <p>Mode <strong>Défi mémoire (sans visuel)</strong> :<br>explique ce terme avec tes mots avant de retourner la carte !</p>
+                    </div>
+                  </div>
+                  <div class="fc-divider"></div>
+                  <h3 id="fc-title-front" class="fc-title"></h3>
+                  <p class="fc-flip-hint">↻ Touche la carte pour retourner en 3D</p>
                 </div>
-                <h3 id="fc-title-back" class="fc-title-sm"></h3>
-                <div class="fc-divider"></div>
-                <div id="fc-def-content" class="fc-def-content"></div>
-                <p class="fc-flip-hint">↻ Clique ou touche pour revenir au visuel</p>
+
+                <!-- VERSO -->
+                <div class="fc-face fc-back" id="fc-back">
+                  <div class="fc-accent-bar" id="fc-back-bar"></div>
+                  <div class="fc-face-top">
+                    <span class="fc-num-circle" id="fc-num-back">1</span>
+                    <span class="fc-face-tag">VERSO — DÉFINITION &amp; REPÈRES</span>
+                  </div>
+                  <h3 id="fc-title-back" class="fc-title-sm"></h3>
+                  <div class="fc-divider"></div>
+                  <div id="fc-def-content" class="fc-def-content"></div>
+                  <p class="fc-flip-hint">↻ Touche pour revenir au recto</p>
+                </div>
               </div>
             </div>
+
+            <button id="fc-next" class="fc-side-arrow" type="button" aria-label="Carte suivante" title="Carte suivante">›</button>
           </div>
 
-          <div class="fc-actions-row">
-            <button id="fc-prev" class="btn btn-secondary" type="button">← Précédente</button>
-            <div class="fc-eval-btns">
-              <button id="fc-mark-review" class="btn btn-warm" type="button">À revoir</button>
-              <button id="fc-mark-ok" class="btn btn-success" type="button">Je maîtrise ✓</button>
-            </div>
-            <button id="fc-next" class="btn btn-secondary" type="button">Suivante →</button>
+          <div class="fc-eval-centered">
+            <button id="fc-mark-review" class="btn btn-warm" type="button">À revoir</button>
+            <button id="fc-mark-ok" class="btn btn-success" type="button">Je maîtrise ✓</button>
           </div>
 
           <div class="oral-box" id="fc-oral-box">
@@ -231,11 +247,12 @@
               <strong>🎤 Explique cette notion avec tes propres mots (sans regarder le verso !)</strong>
               <span class="oral-sub">Analyse locale sur ton appareil — pas besoin de réciter par cœur !</span>
             </div>
-            <div class="oral-controls">
-              <button id="fc-mic-btn" class="btn btn-outline-blue btn-sm" type="button">🎤 Activer le micro</button>
-              <input id="fc-oral-input" type="text" class="oral-input" placeholder="Parle au micro ou écris ton explication ici…">
-              <button id="fc-oral-check" class="btn btn-primary btn-sm" type="button">Vérifier</button>
+            <div class="oral-two-btns">
+              <button id="fc-mic-btn" class="btn btn-outline-blue" type="button">🎤 Activer le micro</button>
+              <button id="fc-kbd-btn" class="btn btn-secondary" type="button">⌨️ Écrire au clavier</button>
             </div>
+            <textarea id="fc-oral-input" class="oral-textarea" rows="2" placeholder="Parle au micro (ou utilise le micro 🎙️ de ton clavier GSM) ou écris ton explication ici…"></textarea>
+            <button id="fc-oral-check" class="btn btn-primary btn-full" type="button">✓ Vérifier ma réponse</button>
             <div id="fc-oral-result" class="feedback-box" hidden style="margin-top:10px;"></div>
           </div>
 
@@ -252,14 +269,30 @@
           </div>
         </div>
 
+        <div id="qcm-resume-banner" class="resume-banner" hidden>
+          <div>
+            <strong>💾 QCM sauvegardé en cours :</strong>
+            <span id="qcm-resume-text"></span>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btn-qcm-resume" class="btn btn-primary btn-sm" type="button">▶ Reprendre là où j’en étais</button>
+            <button id="btn-qcm-discard" class="btn btn-secondary btn-sm" type="button">Recommencer</button>
+          </div>
+        </div>
+
         <div id="qcm-level-picker" class="level-grid"></div>
 
         <div id="qcm-runner" class="quiz-card" hidden>
           <div class="quiz-top">
             <span id="qcm-level-badge" class="badge-level">Niveau 1</span>
             <span id="qcm-progress-text">Question 1 / 8</span>
-            <button id="qcm-quit" class="btn-link" type="button">Changer de niveau</button>
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+              <button id="qcm-save-pause" class="btn btn-secondary btn-sm" type="button" title="Enregistre ta progression pendant 2 heures">💾 Pause (2 h)</button>
+              <button id="qcm-next-top" class="btn btn-primary btn-sm" type="button" hidden>Suivante ›</button>
+              <button id="qcm-quit" class="btn-link" type="button">Niveaux</button>
+            </div>
           </div>
+          <p id="qcm-save-toast" class="save-toast" hidden>✅ Progression enregistrée sur cet appareil pendant 2 heures ! Tu peux faire une pause ou revoir une carte et reprendre ici.</p>
           <div class="progress-bar-track small">
             <div id="qcm-bar" class="progress-bar-fill" style="width: 0%;"></div>
           </div>

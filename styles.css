@@ -571,7 +571,122 @@ html, body {
 /* ==================== FLASHCARDS 3D ==================== */
 .filter-pills {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
+}
+
+.resume-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  border-radius: 14px;
+  background: var(--blue-light);
+  border: 1.5px solid var(--blue);
+  color: var(--ink);
+  margin-bottom: 16px;
+}
+
+.save-toast {
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--green-bg);
+  border: 1px solid var(--green-border);
+  color: #14532d;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.fc-carousel-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.fc-side-arrow {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid var(--blue-border);
+  background: var(--surface);
+  color: var(--blue);
+  font-size: 1.8rem;
+  line-height: 1;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow);
+  transition: background 0.15s, color 0.15s, transform 0.12s;
+}
+
+.fc-side-arrow:hover {
+  background: var(--blue);
+  color: #fff;
+  border-color: var(--blue);
+}
+
+.fc-side-arrow:active { transform: scale(0.94); }
+
+.fc-novisual-box {
+  text-align: center;
+  padding: 20px 14px;
+  border-radius: 14px;
+  background: var(--blue-light);
+  border: 1.5px dashed var(--blue-border);
+  color: var(--blue);
+}
+
+.fc-novisual-icon {
+  display: block;
+  font-size: 2.5rem;
+  margin-bottom: 6px;
+}
+
+.fc-novisual-box p {
+  margin: 0;
+  font-size: 0.94rem;
+}
+
+.fc-eval-centered {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.fc-eval-centered .btn {
+  min-width: 140px;
+}
+
+.oral-two-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.oral-textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  font-family: inherit;
+  font-size: 0.95rem;
+  resize: vertical;
+  margin-bottom: 10px;
+}
+
+.oral-textarea:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(11, 83, 148, 0.12);
 }
 
 .pill-btn {
@@ -620,9 +735,11 @@ html, body {
 .fc-scene {
   perspective: 1200px;
   width: 100%;
-  min-height: 410px;
+  flex: 1;
+  min-width: 0;
+  min-height: 400px;
   cursor: pointer;
-  margin-bottom: 18px;
+  margin-bottom: 0;
   user-select: none;
 }
 
@@ -1391,8 +1508,11 @@ html, body {
 @media (max-width: 520px) {
   .topbar-inner { padding: 10px 12px 6px; }
   .rgpd-chip { display: none; }
-  .fc-scene, .fc-card { min-height: 430px; }
-  .fc-face { padding: 16px 16px 14px; }
+  .fc-carousel-row { gap: 6px; }
+  .fc-side-arrow { width: 34px; height: 34px; font-size: 1.5rem; }
+  .fc-scene, .fc-card { min-height: 410px; }
+  .fc-face { padding: 14px 14px 12px; }
+  .fc-eval-centered .btn { min-width: 0; flex: 1; }
   .cols2-list { grid-template-columns: 1fr; }
 }
 
