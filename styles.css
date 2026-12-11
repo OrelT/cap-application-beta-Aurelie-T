@@ -737,7 +737,7 @@ html, body {
   width: 100%;
   flex: 1;
   min-width: 0;
-  min-height: 400px;
+  min-height: 470px;
   cursor: pointer;
   margin-bottom: 0;
   user-select: none;
@@ -746,9 +746,14 @@ html, body {
 .fc-card {
   position: relative;
   width: 100%;
-  min-height: 410px;
+  min-height: 470px;
   transform-style: preserve-3d;
   transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.large-text .fc-scene,
+body.large-text .fc-card {
+  min-height: 525px;
 }
 
 .fc-card.flipped {
@@ -844,9 +849,12 @@ html, body {
 
 .fc-def-content {
   flex: 1;
-  font-size: 1.02rem;
-  line-height: 1.55;
+  min-height: 0;
+  overflow-y: auto;
+  font-size: 0.98rem;
+  line-height: 1.5;
   color: var(--ink);
+  padding-right: 4px;
 }
 
 .fc-def-content p { margin: 0 0 10px; }
@@ -1510,7 +1518,7 @@ html, body {
   .rgpd-chip { display: none; }
   .fc-carousel-row { gap: 6px; }
   .fc-side-arrow { width: 34px; height: 34px; font-size: 1.5rem; }
-  .fc-scene, .fc-card { min-height: 410px; }
+  .fc-scene, .fc-card { min-height: 485px; }
   .fc-face { padding: 14px 14px 12px; }
   .fc-eval-centered .btn { min-width: 0; flex: 1; }
   .cols2-list { grid-template-columns: 1fr; }
