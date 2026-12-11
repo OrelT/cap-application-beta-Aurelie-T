@@ -5,9 +5,13 @@
   "use strict";
 
   // ==================== STATE & LOCAL STORAGE (RGPD) ====================
+  const TEXT_SCALES = [90, 100, 115, 130, 145];
+
   const defaultState = () => ({
     unlocked: false,
     largeText: false,
+    textScale: 100,
+    highContrast: false,
     flashcards: {}, // { 1: "ok" | "review", ... }
     qcmBest: {},    // { "qcm-1": { score, total, pct }, ... }
     qcmMissed: [],  // [cardId, ...]
@@ -146,6 +150,7 @@
 
   // ==================== 1. UNLOCK & ACCESS CONTROL ====================
   function checkInitialAccess() {
+    applyAccessibilityPrefs();
     const params = new URLSearchParams(window.location.search);
     const token = (params.get("acces") || params.get("code") || "").trim().toUpperCase();
     if (token === APP_CONFIG.accessCode.toUpperCase()) {
@@ -161,7 +166,7 @@
     if (state.unlocked) {
       lockEl.hidden = true;
       shellEl.hidden = false;
-      applyFontPref();
+      applyAccessibilityPrefs();
       updateHomeView();
     } else {
       lockEl.hidden = false;
@@ -184,19 +189,77 @@
   });
 
   // ==================== 2. NAVIGATION & ACCESSIBILITY ====================
-  function applyFontPref() {
-    document.body.classList.toggle("large-text", !!state.largeText);
-    const btn = document.getElementById("btn-font-toggle");
-    if (btn) btn.classList.toggle("active", !!state.largeText);
+  function getNormalizedScale() {
+    if (typeof state.textScale === "number" && TEXT_SCALES.includes(state.textScale)) {
+      return state.textScale;
+    }
+    return state.largeText ? 115 : 100;
   }
 
-  document.getElementById("btn-font-toggle").addEventListener("click", () => {
-    state.largeText = !state.largeText;
-    saveState();
-    applyFontPref();
+  function applyAccessibilityPrefs() {
+    const scale = getNormalizedScale();
+    state.textScale = scale;
+    const root = document.documentElement;
+    root.dataset.textScale = String(scale);
+    root.classList.toggle("high-contrast", !!state.highContrast);
+
+    const lbl = document.getElementById("btn-font-reset");
+    const btnDec = document.getElementById("btn-font-dec");
+    const btnInc = document.getElementById("btn-font-inc");
+    const btnContrast = document.getElementById("btn-contrast-toggle");
+
+    if (lbl) lbl.textContent = `${scale}%`;
+    if (btnDec) btnDec.disabled = scale <= TEXT_SCALES[0];
+    if (btnInc) btnInc.disabled = scale >= TEXT_SCALES[TEXT_SCALES.length - 1];
+    if (btnContrast) {
+      btnContrast.classList.toggle("active", !!state.highContrast);
+      btnContrast.setAttribute("aria-pressed", state.highContrast ? "true" : "false");
+    }
+  }
+
+  document.getElementById("btn-font-dec").addEventListener("click", () => {
+    const idx = TEXT_SCALES.indexOf(getNormalizedScale());
+    if (idx > 0) {
+      state.textScale = TEXT_SCALES[idx - 1];
+      state.largeText = state.textScale > 100;
+      saveState();
+      applyAccessibilityPrefs();
+    }
   });
 
+  document.getElementById("btn-font-inc").addEventListener("click", () => {
+    const idx = TEXT_SCALES.indexOf(getNormalizedScale());
+    if (idx >= 0 && idx < TEXT_SCALES.length - 1) {
+      state.textScale = TEXT_SCALES[idx + 1];
+      state.largeText = state.textScale > 100;
+      saveState();
+      applyAccessibilityPrefs();
+    }
+  });
+
+  document.getElementById("btn-font-reset").addEventListener("click", () => {
+    state.textScale = 100;
+    state.largeText = false;
+    saveState();
+    applyAccessibilityPrefs();
+  });
+
+  document.getElementById("btn-contrast-toggle").addEventListener("click", () => {
+    state.highContrast = !state.highContrast;
+    saveState();
+    applyAccessibilityPrefs();
+  });
+
+  let duoTimerInterval = null;
+  let duoAutoNextTimeout = null;
+
+  function clearDuoTimers() {
+    if (duoTimerInterval) { clearInterval(duoTimerInterval); duoTimerInterval = null; }
+    if (duoAutoNextTimeout) { clearTimeout(duoAutoNextTimeout); duoAutoNextTimeout = null; }
+  }
+
   function switchView(viewName) {
+    clearDuoTimers();
     document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
     document.querySelectorAll(".nav-tab").forEach((t) => {
       t.classList.toggle("active", t.dataset.view === viewName);
@@ -347,10 +410,11 @@
     document.getElementById("fc-front").style.borderColor = card.accent + "66";
     document.getElementById("fc-back").style.borderColor = card.accent + "66";
 
+    const safeAccent = card.textAccent || card.accent;
     document.getElementById("fc-num").textContent = card.id;
-    document.getElementById("fc-num").style.background = card.accent;
+    document.getElementById("fc-num").style.background = safeAccent;
     document.getElementById("fc-num-back").textContent = card.id;
-    document.getElementById("fc-num-back").style.background = card.accent;
+    document.getElementById("fc-num-back").style.background = safeAccent;
 
     const img = document.getElementById("fc-img");
     const noVis = document.getElementById("fc-novisual-placeholder");
@@ -369,11 +433,11 @@
 
     const tFront = document.getElementById("fc-title-front");
     tFront.textContent = card.title;
-    tFront.style.color = card.accent;
+    tFront.style.color = safeAccent;
 
     const tBack = document.getElementById("fc-title-back");
     tBack.textContent = card.title;
-    tBack.style.color = card.accent;
+    tBack.style.color = safeAccent;
 
     document.getElementById("fc-def-content").innerHTML = card.html;
     resetOralBox();
@@ -889,6 +953,7 @@
   });
 
   function renderLaboPicker() {
+    clearDuoTimers();
     const picker = document.getElementById("labo-level-picker");
     document.getElementById("labo-workspace").hidden = true;
     document.getElementById("labo-summary").hidden = true;
@@ -1536,9 +1601,14 @@
       return;
     }
 
-    // ---- 7. MODE DUO (BONUS FUN À 2 SUR LE MÊME ÉCRAN) ----
+    // ---- 7. MODE DUO (BONUS FUN À 2 SUR LE MÊME ÉCRAN + CHRONO INCLUSIF 65 s) ----
     if (laboSession.tab === "duo") {
+      clearDuoTimers();
+      const DUO_SECONDS = 65;
+      let timeLeft = DUO_SECONDS;
       const turn = laboSession.idx % 2; // 0 = Joueur 1, 1 = Joueur 2
+      const playerName = turn === 0 ? "Joueur 1" : "Joueur 2";
+      const nextPlayerName = turn === 0 ? "Joueur 2" : "Joueur 1";
       const qObj = task.q;
       ws.innerHTML = headerHtml + `
         <div class="duo-scoreboard">
@@ -1551,19 +1621,75 @@
             <span>${laboSession.duoScores[1]} pts</span>
           </div>
         </div>
-        <h3 class="quiz-question">Tour de ${turn === 0 ? "Joueur 1" : "Joueur 2"} : ${qObj.q}</h3>
+        <div class="duo-timer-wrap" aria-live="off">
+          <div class="duo-timer-head">
+            <span>⏱️ Temps de réflexion (inclusif — ${DUO_SECONDS} s)</span>
+            <span id="duo-timer-text">${DUO_SECONDS} s</span>
+          </div>
+          <div class="duo-timer-track">
+            <div id="duo-timer-bar" class="duo-timer-fill" style="width: 100%;"></div>
+          </div>
+        </div>
+        <h3 class="quiz-question">Tour de ${playerName} : ${qObj.q}</h3>
         <div class="quiz-options" id="duo-opts"></div>
         <div id="labo-fb" class="feedback-box" hidden></div>`;
-      document.getElementById("labo-quit").addEventListener("click", renderLaboPicker);
+      document.getElementById("labo-quit").addEventListener("click", () => {
+        clearDuoTimers();
+        renderLaboPicker();
+      });
 
       const opts = document.getElementById("duo-opts");
+      const timerTxt = document.getElementById("duo-timer-text");
+      const timerBar = document.getElementById("duo-timer-bar");
       let done = false;
+
+      const handleTimeout = () => {
+        if (done) return;
+        done = true;
+        clearDuoTimers();
+        opts.querySelectorAll("button").forEach((b, j) => {
+          b.disabled = true;
+          if (j === qObj.ans) b.classList.add("correct");
+        });
+        const fb = document.getElementById("labo-fb");
+        fb.hidden = false;
+        fb.className = "feedback-box ko";
+        fb.innerHTML = `<div class="feedback-title">⏱️ Temps écoulé pour ${playerName} ! Passage à ${nextPlayerName}…</div>
+          <p>Bonne réponse : <strong>${qObj.opts[qObj.ans]}</strong>. ${qObj.tip}</p>
+          <button id="labo-next" class="btn btn-primary" type="button">Passer maintenant →</button>`;
+        document.getElementById("labo-next").addEventListener("click", () => {
+          clearDuoTimers();
+          advanceLabo();
+        });
+        duoAutoNextTimeout = setTimeout(() => {
+          clearDuoTimers();
+          advanceLabo();
+        }, 3200);
+      };
+
+      const startedAt = Date.now();
+      duoTimerInterval = setInterval(() => {
+        if (done) { clearDuoTimers(); return; }
+        const elapsed = (Date.now() - startedAt) / 1000;
+        timeLeft = Math.max(0, DUO_SECONDS - elapsed);
+        const pct = Math.max(0, (timeLeft / DUO_SECONDS) * 100);
+        if (timerTxt) timerTxt.textContent = `${Math.ceil(timeLeft)} s`;
+        if (timerBar) {
+          timerBar.style.width = `${pct}%`;
+          timerBar.classList.toggle("warn", timeLeft <= 20 && timeLeft > 10);
+          timerBar.classList.toggle("danger", timeLeft <= 10);
+        }
+        if (timeLeft <= 0) handleTimeout();
+      }, 200);
+
       qObj.opts.forEach((opt, i) => {
         const btn = document.createElement("button");
         btn.type = "button"; btn.className = "quiz-opt";
         btn.textContent = opt;
         btn.addEventListener("click", () => {
-          if (done) return; done = true;
+          if (done) return;
+          done = true;
+          clearDuoTimers();
           const ok = i === qObj.ans;
           opts.querySelectorAll("button").forEach((b, j) => { b.disabled = true; if (j === qObj.ans) b.classList.add("correct"); });
           const fb = document.getElementById("labo-fb"); fb.hidden = false;
@@ -1571,7 +1697,7 @@
             laboSession.duoScores[turn]++;
             laboSession.score++;
             fb.className = "feedback-box ok";
-            fb.innerHTML = `<div class="feedback-title">🎉 +1 point pour ${turn === 0 ? "Joueur 1" : "Joueur 2"} !</div><p>${qObj.tip}</p><button id="labo-next" class="btn btn-primary" type="button">Manche suivante →</button>`;
+            fb.innerHTML = `<div class="feedback-title">🎉 +1 point pour ${playerName} !</div><p>${qObj.tip}</p><button id="labo-next" class="btn btn-primary" type="button">Manche suivante →</button>`;
           } else {
             btn.classList.add("wrong");
             fb.className = "feedback-box ko";
@@ -1585,11 +1711,13 @@
   }
 
   function advanceLabo() {
+    clearDuoTimers();
     if (laboSession.idx < laboSession.tasks.length - 1) { laboSession.idx++; renderLaboStep(); }
     else finishLabo();
   }
 
   function finishLabo() {
+    clearDuoTimers();
     document.getElementById("labo-workspace").hidden = true;
     const sumEl = document.getElementById("labo-summary");
     sumEl.hidden = false;

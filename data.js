@@ -27,8 +27,9 @@ const FLASHCARDS = [
   {
     id: 1,
     title: "La synthèse additive",
-    img: "01_synthese_additive.png",
+    img: "assets/01_synthese_additive.png",
     accent: "#CC1917",
+    textAccent: "#A61110",
     paperRef: "Fiche A & Théorie 3.5.9",
     html: `
       <p>Manière de créer des couleurs avec de la <strong>lumière</strong> (écrans : télévision, ordinateur, smartphone) à partir de 3 lumières de base : <strong>Rouge, Vert, Bleu (RVB)</strong>.</p>
@@ -41,8 +42,9 @@ const FLASHCARDS = [
   {
     id: 2,
     title: "La synthèse soustractive",
-    img: "02_synthese_soustractive.png",
+    img: "assets/02_synthese_soustractive.png",
     accent: "#941761",
+    textAccent: "#831255",
     paperRef: "Fiche A & Théorie 3.5.9",
     html: `
       <p>Manière de créer des couleurs en mélangeant des <strong>encres, peintures ou pigments</strong> (art et impression) à partir de <strong>Cyan, Magenta, Jaune (CMJ)</strong>.</p>
@@ -55,8 +57,9 @@ const FLASHCARDS = [
   {
     id: 3,
     title: "Le cercle chromatique",
-    img: "03_cercle_chromatique.png",
+    img: "assets/03_cercle_chromatique.png",
     accent: "#6A2784",
+    textAccent: "#5B1E73",
     paperRef: "Fiche B & Atelier 3.5.5",
     html: `
       <p>Représentation visuelle qui organise les <strong>12 couleurs</strong> sous forme de cercle pour comprendre leurs relations.</p>
@@ -65,8 +68,9 @@ const FLASHCARDS = [
   {
     id: 4,
     title: "Les couleurs primaires",
-    img: "04_primaires_notext.png",
+    img: "assets/04_primaires_notext.png",
     accent: "#0F5494",
+    textAccent: "#0B467D",
     paperRef: "Fiche A & Fiche B (3.5.8)",
     html: `
       <p>Ce sont les <strong>trois couleurs de base</strong> en synthèse soustractive : le <strong>cyan</strong>, le <strong>magenta</strong> et le <strong>jaune</strong>.</p>
@@ -75,8 +79,9 @@ const FLASHCARDS = [
   {
     id: 5,
     title: "Les couleurs secondaires",
-    img: "05_secondaires_notext.png",
+    img: "assets/05_secondaires_notext.png",
     accent: "#45AD3C",
+    textAccent: "#1D6F24",
     paperRef: "Annexe 3.5.6 & Fiche C",
     html: `
       <p>Obtenues en mélangeant <strong>deux couleurs primaires</strong> en proportions égales :</p>
@@ -90,8 +95,9 @@ const FLASHCARDS = [
   {
     id: 6,
     title: "Les couleurs tertiaires",
-    img: "06_tertiaires_notext.png",
+    img: "assets/06_tertiaires_notext.png",
     accent: "#158296",
+    textAccent: "#0C5F6E",
     paperRef: "Annexe 3.5.6 & Fiche C",
     html: `
       <p>Obtenues en mélangeant <strong>une primaire avec une secondaire voisine</strong> (6 teintes intermédiaires) :</p>
@@ -108,8 +114,9 @@ const FLASHCARDS = [
   {
     id: 7,
     title: "Les couleurs chaudes",
-    img: "07_chaudes.png",
+    img: "assets/07_chaudes.png",
     accent: "#F18B3B",
+    textAccent: "#9A3412",
     paperRef: "Fiche B & Fiche C (3.5.8)",
     html: `
       <p>Elles rappellent le <strong>feu, le soleil, la chaleur</strong>… et évoquent l’énergie, la passion et la créativité.</p>
@@ -118,7 +125,7 @@ const FLASHCARDS = [
   {
     id: 8,
     title: "Les couleurs froides",
-    img: "08_froides.png",
+    img: "assets/08_froides.png",
     accent: "#26367B",
     paperRef: "Fiche B & Fiche C (3.5.8)",
     html: `

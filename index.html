@@ -54,9 +54,14 @@
           </span>
         </button>
 
-        <div class="topbar-actions">
-          <button id="btn-font-toggle" class="btn-chip" type="button" title="Agrandir ou réduire la taille du texte (confort DYS / TDA)">
-            A+ Texte
+        <div class="topbar-actions" role="group" aria-label="Outils d’accessibilité">
+          <div class="font-stepper" role="group" aria-label="Taille du texte">
+            <button id="btn-font-dec" class="stepper-btn" type="button" title="Rétrécir la taille du texte" aria-label="Rétrécir le texte">A−</button>
+            <button id="btn-font-reset" class="stepper-val" type="button" title="Réinitialiser la taille du texte à 100 %">100%</button>
+            <button id="btn-font-inc" class="stepper-btn" type="button" title="Agrandir la taille du texte" aria-label="Agrandir le texte">A+</button>
+          </div>
+          <button id="btn-contrast-toggle" class="btn-chip" type="button" aria-pressed="false" title="Activer le mode contraste élevé (confort malvoyants et daltoniens)">
+            ◐ Contraste
           </button>
           <span class="rgpd-chip" title="Zéro compte, zéro serveur : tout reste en local sur cet appareil">
             RGPD local ✓
@@ -106,7 +111,7 @@
             </div>
             <div class="mini-stat">
               <span class="mini-stat-label">Labo Chromatique</span>
-              <strong id="stat-labo">0 / 9 défis validés</strong>
+              <strong id="stat-labo">0 / 18 défis validés</strong>
             </div>
           </div>
         </div>
@@ -318,8 +323,8 @@
       <section id="view-labo" class="view">
         <div class="section-head">
           <div>
-            <h2>🎨 Le Labo Chromatique — Cercle, Mélanges &amp; Températures</h2>
-            <p class="section-sub">3 ateliers interactifs × 3 niveaux progressifs aux <strong>12 couleurs exactes</strong> de ton cercle chromatique.</p>
+            <h2>🎨 Le Labo Chromatique — 6 ateliers + Mode Duo</h2>
+            <p class="section-sub">6 ateliers interactifs × 3 niveaux progressifs aux <strong>12 couleurs exactes</strong> de ton cercle chromatique + un mode Duo facultatif.</p>
           </div>
         </div>
 
@@ -372,7 +377,7 @@
             </div>
             <div class="kpi-card">
               <span>Labo Chromatique</span>
-              <strong id="bilan-labo-score">0 / 9 défis</strong>
+              <strong id="bilan-labo-score">0 / 18 défis</strong>
             </div>
           </div>
 
