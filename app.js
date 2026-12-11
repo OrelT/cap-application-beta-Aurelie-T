@@ -1400,7 +1400,7 @@
         const distractors = shuffle(FLASHCARDS.filter((c) => c.id !== card.id)).slice(0, 3);
         const choices = shuffle([card, ...distractors]);
         ws.innerHTML = headerHtml + `
-          <h3 class="quiz-question">Quel terme technique correspond à ce visuel ?</h3>
+          <h3 class="quiz-question">Quelle notion du cours correspond à ce visuel ?</h3>
           <div style="text-align:center; padding:12px; background:#f8fafc; border-radius:14px; border:1.5px solid var(--border); margin-bottom:14px;">
             <img src="${card.img}" alt="Visuel à identifier" style="max-height:175px; max-width:100%; object-fit:contain;">
           </div>
@@ -1531,14 +1531,15 @@
 
         const opts = document.getElementById("leg-opts");
         let done = false;
-        it.options.forEach((opt, i) => {
+        const shuffledLeg = shuffle(it.options.map((text, origIdx) => ({ text, isCorrect: origIdx === it.ans })));
+        shuffledLeg.forEach((optObj) => {
           const btn = document.createElement("button");
           btn.type = "button"; btn.className = "quiz-opt";
-          btn.textContent = opt;
+          btn.textContent = optObj.text;
           btn.addEventListener("click", () => {
             if (done) return; done = true;
-            const ok = i === it.ans;
-            opts.querySelectorAll("button").forEach((b, j) => { b.disabled = true; if (j === it.ans) b.classList.add("correct"); });
+            const ok = optObj.isCorrect;
+            opts.querySelectorAll("button").forEach((b, j) => { b.disabled = true; if (shuffledLeg[j].isCorrect) b.classList.add("correct"); });
             const fb = document.getElementById("labo-fb"); fb.hidden = false;
             if (ok) {
               laboSession.score++; fb.className = "feedback-box ok";
@@ -1572,14 +1573,15 @@
 
       const opts = document.getElementById("cmd-opts");
       let done = false;
-      st.options.forEach((opt, i) => {
+      const shuffledCmd = shuffle(st.options.map((text, origIdx) => ({ text, isCorrect: origIdx === st.ans })));
+      shuffledCmd.forEach((optObj) => {
         const btn = document.createElement("button");
         btn.type = "button"; btn.className = "quiz-opt";
-        btn.textContent = opt;
+        btn.textContent = optObj.text;
         btn.addEventListener("click", () => {
           if (done) return; done = true;
-          const ok = i === st.ans;
-          opts.querySelectorAll("button").forEach((b, j) => { b.disabled = true; if (j === st.ans) b.classList.add("correct"); });
+          const ok = optObj.isCorrect;
+          opts.querySelectorAll("button").forEach((b, j) => { b.disabled = true; if (shuffledCmd[j].isCorrect) b.classList.add("correct"); });
           const fb = document.getElementById("labo-fb"); fb.hidden = false;
           const isLastStep = laboSession.idx === laboSession.tasks.length - 1;
           const modelBlock = isLastStep ? `<div class="model-box"><strong>✍️ Exemple de rédaction modèle pour l’évaluation :</strong><br>${task.modelAnswer}</div>` : "";
@@ -1587,6 +1589,7 @@
             laboSession.score++; fb.className = "feedback-box ok";
             fb.innerHTML = `<div class="feedback-title">✅ Choix professionnel validé !</div><p>${st.exp}</p>${modelBlock}<button id="labo-next" class="btn btn-primary" style="margin-top:10px;" type="button">${isLastStep ? "Terminer la commande →" : "Étape suivante →"}</button>`;
           } else {
+            btn.classList.add("wrong");
             laboSession.wrongTasks.push(task);
             laboSession.missedNotes.push({ label: `Commande client : ${st.exp}`, cardId: st.cardId });
             fb.className = "feedback-box ko";
@@ -1641,6 +1644,7 @@
       const opts = document.getElementById("duo-opts");
       const timerTxt = document.getElementById("duo-timer-text");
       const timerBar = document.getElementById("duo-timer-bar");
+      const shuffledDuo = shuffle(qObj.opts.map((text, origIdx) => ({ text, isCorrect: origIdx === qObj.ans })));
       let done = false;
 
       const handleTimeout = () => {
@@ -1649,7 +1653,7 @@
         clearDuoTimers();
         opts.querySelectorAll("button").forEach((b, j) => {
           b.disabled = true;
-          if (j === qObj.ans) b.classList.add("correct");
+          if (shuffledDuo[j].isCorrect) b.classList.add("correct");
         });
         const fb = document.getElementById("labo-fb");
         fb.hidden = false;
@@ -1682,16 +1686,16 @@
         if (timeLeft <= 0) handleTimeout();
       }, 200);
 
-      qObj.opts.forEach((opt, i) => {
+      shuffledDuo.forEach((optObj) => {
         const btn = document.createElement("button");
         btn.type = "button"; btn.className = "quiz-opt";
-        btn.textContent = opt;
+        btn.textContent = optObj.text;
         btn.addEventListener("click", () => {
           if (done) return;
           done = true;
           clearDuoTimers();
-          const ok = i === qObj.ans;
-          opts.querySelectorAll("button").forEach((b, j) => { b.disabled = true; if (j === qObj.ans) b.classList.add("correct"); });
+          const ok = optObj.isCorrect;
+          opts.querySelectorAll("button").forEach((b, j) => { b.disabled = true; if (shuffledDuo[j].isCorrect) b.classList.add("correct"); });
           const fb = document.getElementById("labo-fb"); fb.hidden = false;
           if (ok) {
             laboSession.duoScores[turn]++;

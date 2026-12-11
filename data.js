@@ -308,7 +308,7 @@ const QCM_LEVELS = [
     id: "qcm-3",
     level: 3,
     title: "Niveau 3 — Défi Expert & Commandes clients",
-    desc: "Mets-toi dans la peau d’un(e) graphiste pro : analyse des briefs clients et débusque les erreurs techniques !",
+    desc: "Mets-toi dans la peau d’un(e) graphiste pro : analyse des briefs clients et débusque les erreurs de synthèse et de palette !",
     questions: [
       {
         context: "Brief client A : Une station de ski commande une application mobile présentant la météo des pistes en temps réel (neige, glace, air pur).",
@@ -325,7 +325,7 @@ const QCM_LEVELS = [
       },
       {
         context: "Brief client B : Une boulangerie artisanale fait imprimer 2 000 dépliants papier pour annoncer son pain chaud au feu de bois.",
-        q: "Quel choix technique et chromatique recommandes-tu ?",
+        q: "Quelle palette et quelle synthèse recommandes-tu ?",
         options: [
           "Jaune, jaune-orangé et orange en synthèse additive (RVB)",
           "Jaune, jaune-orangé et orange en synthèse soustractive (CMJN)",
@@ -340,10 +340,10 @@ const QCM_LEVELS = [
         context: "Erreur de stagiaire : Un apprenti prépare un catalogue papier en RVB avec du rouge-orangé pour une marque de tisanes apaisantes à la menthe.",
         q: "Combien d’erreurs majeures contient sa proposition ?",
         options: [
-          "Aucune erreur, tout est cohérent",
-          "1 erreur : seule la synthèse est mauvaise",
-          "2 erreurs : synthèse inadaptée (il faut CMJN pour le papier) ET température incohérente (il faut des couleurs froides/nature)",
-          "1 erreur : le rouge-orangé est trop froid"
+          "Aucune erreur : la synthèse et les couleurs sont cohérentes",
+          "1 erreur : seule la synthèse colorimétrique est inadaptée",
+          "2 erreurs : la synthèse colorimétrique ET la température des couleurs sont inadaptées",
+          "1 erreur : seule la température des couleurs est inadaptée"
         ],
         ans: 2,
         cardId: 2,
@@ -437,7 +437,7 @@ const LABO_CONFIG = {
   ],
   duel: [
     { id: "labo-duel-1", level: 1, title: "Niveau 1 — Duel RVB vs CMJ/CMJN", desc: "Trie 8 propriétés entre Synthèse additive (RVB) et Synthèse soustractive (CMJ/CMJN) — idéal pour préparer le tableau comparatif !" },
-    { id: "labo-duel-2", level: 2, title: "Niveau 2 — Défi Visuels sans texte", desc: "Reconnais en un coup d’œil les 8 visuels techniques du cours sans aucun mot affiché !" },
+    { id: "labo-duel-2", level: 2, title: "Niveau 2 — Défi Visuels sans texte", desc: "Reconnais en un coup d’œil les 8 visuels du cours sans aucun mot affiché !" },
     { id: "labo-duel-3", level: 3, title: "Niveau 3 — Vrai ou Faux Pièges Pro", desc: "6 affirmations pièges d’infographie et d’atelier : démêle le vrai du faux avec explications." }
   ],
   detective: [
@@ -483,11 +483,11 @@ const DETECTIVE_CASES = {
     { swap: [4, 8], rotation: 0, exp: "Le Bleu-violet (n° 4) et le Jaune-vert (n° 8) ont été échangés de place !" }
   ],
   2: [
-    { card: "Vert — Couleur primaire (Cyan + Jaune)", wrongPart: "Catégorie : « primaire »", fix: "Le Vert est une couleur SECONDAIRE (obtenue en mélangeant 2 primaires : Cyan + Jaune).", options: ["Catégorie : « primaire » (c’est une secondaire)", "Mélange : Cyan + Jaune (c’est faux)", "Nom : Vert (il n’existe pas)", "Aucune erreur"], ans: 0, cardId: 5 },
-    { card: "Jaune-vert — Couleur tertiaire — Famille : Chaude", wrongPart: "Famille : « Chaude »", fix: "Le Jaune-vert est la dernière couleur FROIDE sur le cercle chromatique.", options: ["Catégorie : tertiaire", "Famille : Chaude (elle est FROIDE !)", "Nom : Jaune-vert", "Aucune erreur"], ans: 1, cardId: 8 },
-    { card: "Rouge-orangé — Mélange : Jaune + Violet", wrongPart: "Mélange : « Jaune + Violet »", fix: "Le Rouge-orangé s’obtient en mélangeant Magenta (primaire) + Orange (secondaire voisine).", options: ["Nom : Rouge-orangé", "Mélange : Jaune + Violet (il faut Magenta + Orange !)", "Ce n’est pas sur le cercle", "Aucune erreur"], ans: 1, cardId: 6 },
-    { card: "Synthèse additive — Couleurs de base : Cyan, Magenta, Jaune", wrongPart: "Couleurs de base : CMJ", fix: "La synthèse additive (lumière/écrans) utilise Rouge, Vert, Bleu (RVB), pas CMJ.", options: ["Couleurs de base : CMJ (pour additive c’est RVB !)", "Le nom « synthèse additive »", "Elle sert aux écrans", "Aucune erreur"], ans: 0, cardId: 1 },
-    { card: "Rouge-violet — Couleur tertiaire — Famille : Froide", wrongPart: "Famille : « Froide »", fix: "Le Rouge-violet appartient aux couleurs CHAUDES (majorité de magenta chaud).", options: ["Catégorie : tertiaire", "Famille : Froide (elle est CHAUDE !)", "Nom : Rouge-violet", "Aucune erreur"], ans: 1, cardId: 7 }
+    { card: "Vert — Couleur primaire (Cyan + Jaune)", wrongPart: "Catégorie : « primaire »", fix: "Le Vert est une couleur SECONDAIRE (obtenue en mélangeant 2 primaires : Cyan + Jaune).", options: ["La catégorie (« primaire »)", "Le mélange (« Cyan + Jaune »)", "Le nom de la couleur (« Vert »)", "Aucune erreur sur cette fiche"], ans: 0, cardId: 5 },
+    { card: "Jaune-vert — Couleur tertiaire — Famille : Chaude", wrongPart: "Famille : « Chaude »", fix: "Le Jaune-vert est la dernière couleur FROIDE sur le cercle chromatique.", options: ["La catégorie (« tertiaire »)", "La famille (« Chaude »)", "Le nom de la couleur (« Jaune-vert »)", "Aucune erreur sur cette fiche"], ans: 1, cardId: 8 },
+    { card: "Rouge-orangé — Mélange : Jaune + Violet", wrongPart: "Mélange : « Jaune + Violet »", fix: "Le Rouge-orangé s’obtient en mélangeant Magenta (primaire) + Orange (secondaire voisine).", options: ["Le nom de la couleur (« Rouge-orangé »)", "Le mélange (« Jaune + Violet »)", "Sa présence sur le cercle chromatique", "Aucune erreur sur cette fiche"], ans: 1, cardId: 6 },
+    { card: "Synthèse additive — Couleurs de base : Cyan, Magenta, Jaune", wrongPart: "Couleurs de base : CMJ", fix: "La synthèse additive (lumière/écrans) utilise Rouge, Vert, Bleu (RVB), pas CMJ.", options: ["Les couleurs de base (« Cyan, Magenta, Jaune »)", "Le nom (« Synthèse additive »)", "L’existence d’une synthèse à 3 couleurs", "Aucune erreur sur cette fiche"], ans: 0, cardId: 1 },
+    { card: "Rouge-violet — Couleur tertiaire — Famille : Froide", wrongPart: "Famille : « Froide »", fix: "Le Rouge-violet appartient aux couleurs CHAUDES (majorité de magenta chaud).", options: ["La catégorie (« tertiaire »)", "La famille (« Froide »)", "Le nom de la couleur (« Rouge-violet »)", "Aucune erreur sur cette fiche"], ans: 1, cardId: 7 }
   ],
   3: [
     { swap: [1, 7], rotation: -120, exp: "Même avec le cercle pivoté (Cyan en haut), on repère que le Magenta (n° 1) et le Vert (n° 7) ont été inversés !" },
@@ -524,18 +524,18 @@ const STUDIO_COMMANDES = {
         cardId: 2
       },
       {
-        q: "Étape 3/3 — Comment justifier techniquement le choix de cette synthèse ?",
+        q: "Étape 3/3 — Comment justifier le choix de cette synthèse ?",
         options: [
           "Parce que l’affiche est imprimée sur papier avec des encres/pigments (cyan, magenta, jaune + noir pour des textes nets)",
           "Parce que le papier produit de la lumière rouge, verte et bleue",
-          "Parce que c’est plus joli sur Instagram"
+          "Parce que les couleurs chaudes fonctionnent uniquement en imprimerie"
         ],
         ans: 0,
         exp: "Justification impeccable ! Support papier = encres/pigments = synthèse soustractive (CMJN).",
         cardId: 2
       }
     ],
-    modelAnswer: "« Je choisis des couleurs chaudes (jaune-orangé, orange et rouge-orangé) car elles évoquent la chaleur, le feu de bois et la convivialité du marché d’automne. Pour la réalisation technique, j’utilise la synthèse soustractive (CMJN), car l’affiche sera imprimée sur papier à l’aide d’encres (avec ajout du noir pour la netteté des textes). »"
+    modelAnswer: "« Je choisis des couleurs chaudes (jaune-orangé, orange et rouge-orangé) car elles évoquent la chaleur, le feu de bois et la convivialité du marché d’automne. Pour la synthèse colorimétrique, j’utilise la synthèse soustractive (CMJN), car l’affiche sera imprimée sur papier à l’aide d’encres (avec ajout du noir pour la netteté des textes). »"
   },
   2: {
     brief: "Commande 2 (Support ÉCRAN) : Un club de plongée sous-marine lance une application mobile sur smartphone pour découvrir les fonds marins calmes et apaisants.",
@@ -570,7 +570,7 @@ const STUDIO_COMMANDES = {
           "Parce que les couleurs froides n’existent pas en CMJN"
         ],
         ans: 0,
-        exp: "Superbe justification technique liée au support écran !",
+        exp: "Superbe justification de la synthèse liée au support écran !",
         cardId: 1
       }
     ],
@@ -618,8 +618,8 @@ const STUDIO_COMMANDES = {
 };
 
 const DUO_QUESTIONS = [
-  { q: "Cyan + Jaune en peinture, ça donne quoi ?", opts: ["Vert (S)", "Orange (S)", "Violet (S)", "Bleu-vert (T)"], ans: 0, tip: "Cyan + Jaune = Vert (Théorie 3.5.9 / Annexe 3.5.6).", cardId: 5 },
-  { q: "Le Jaune-vert est-il chaud ou froid ?", opts: ["Froid (piège !)", "Chaud", "Neutre", "Primaire"], ans: 0, tip: "Le jaune-vert est la dernière couleur FROIDE (Fiche B / 3.5.9).", cardId: 8 },
+  { q: "Cyan + Jaune en peinture, ça donne quoi ?", opts: ["Vert", "Orange", "Violet", "Bleu-vert"], ans: 0, tip: "Cyan + Jaune = Vert (Théorie 3.5.9 / Annexe 3.5.6).", cardId: 5 },
+  { q: "Le Jaune-vert est-il chaud ou froid ?", opts: ["Froid", "Chaud", "Neutre", "Primaire"], ans: 0, tip: "Le jaune-vert est la dernière couleur FROIDE (Fiche B / 3.5.9).", cardId: 8 },
   { q: "Quelle synthèse sert pour un écran de smartphone ?", opts: ["Synthèse soustractive (CMJN)", "Synthèse additive (RVB)", "Synthèse acrylique", "Synthèse tertiaire"], ans: 1, tip: "Écran = lumière = Synthèse additive (RVB) (Fiche A / 3.5.9).", cardId: 1 },
   { q: "Magenta + Orange donne quelle tertiaire ?", opts: ["Jaune-orangé", "Rouge-orangé", "Rouge-violet", "Violet"], ans: 1, tip: "Magenta (P) + Orange (S) = Rouge-orangé (T) (Annexe 3.5.6).", cardId: 6 },
   { q: "Le Rouge-violet appartient à quelle famille ?", opts: ["Couleurs froides", "Couleurs chaudes", "Couleurs primaires", "Couleurs achromatiques"], ans: 1, tip: "Majorité de magenta chaud → Couleurs CHAUDES ! (3.5.9).", cardId: 7 },
